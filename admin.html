@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es-DO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administración · JKN Aromas</title>
+<link rel="icon" href="assets/favicon.png" sizes="64x64">
+<style>
+  :root{
+    --bg:#060605;--panel:#0f0e0c;--line:rgba(212,175,55,.20);--gold:#d4af37;
+    --gold-2:#f4e2ab;--cream:#f6f2e8;--muted:#a49a86;--muted-2:#7b7365;
+    --serif:"Georgia",serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:15px;line-height:1.5}
+  a{color:var(--gold-2)}
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    padding:1rem 1.2rem;border-bottom:1px solid var(--line);background:rgba(10,9,8,.9);
+    position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);
+  }
+  header img{width:40px;height:40px;border-radius:50%;border:1px solid rgba(212,175,55,.4)}
+  .brand{display:flex;align-items:center;gap:.7rem}
+  .brand strong{font-family:var(--serif);font-size:1.15rem;color:var(--gold-2)}
+  .brand span{display:block;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted-2)}
+  main{max-width:1200px;margin:0 auto;padding:1.4rem 1.2rem 4rem}
+  h1{font-family:var(--serif);font-weight:400;font-size:1.9rem;margin:.2rem 0 1rem}
+  .card{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:1.2rem}
+  label{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin-bottom:.35rem}
+  input,button,select{font:inherit}
+  input[type=email],input[type=password],input[type=text],input[type=number],input[type=search]{
+    width:100%;padding:.7rem .9rem;border-radius:10px;background:#0a0908;color:var(--cream);
+    border:1px solid rgba(255,255,255,.1);
+  }
+  input:focus{outline:none;border-color:rgba(212,175,55,.6)}
+  button{
+    padding:.7rem 1.1rem;border-radius:10px;border:1px solid rgba(212,175,55,.45);
+    background:rgba(212,175,55,.12);color:var(--gold-2);cursor:pointer;transition:.2s;
+  }
+  button:hover{background:rgba(212,175,55,.22)}
+  button.primary{background:linear-gradient(135deg,#8a6a20,#e8cf8a,#c9a227);color:#100d05;border:0;font-weight:600}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap}
+  .row > div{flex:1 1 220px}
+  #loginView{max-width:420px;margin:3rem auto}
+  .msg{margin-top:1rem;padding:.7rem .9rem;border-radius:10px;font-size:.85rem;display:none}
+  .msg.ok{display:block;background:rgba(70,160,90,.14);border:1px solid rgba(70,160,90,.4);color:#bfe6c6}
+  .msg.err{display:block;background:rgba(180,70,60,.14);border:1px solid rgba(180,70,60,.45);color:#f0c3bd}
+  .toolbar{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin:1.2rem 0 .8rem}
+  .toolbar input[type=search]{flex:1 1 260px}
+  .count{color:var(--muted-2);font-size:.8rem}
+  .tablewrap{overflow:auto;border:1px solid rgba(255,255,255,.06);border-radius:14px}
+  table{width:100%;border-collapse:collapse;min-width:760px}
+  th,td{padding:.6rem .8rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+  th{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);background:#0b0a09;position:sticky;top:0;z-index:2}
+  tbody tr:hover{background:rgba(212,175,55,.04)}
+  td img{width:42px;height:42px;object-fit:contain;background:#f6f0e3;border-radius:8px}
+  .name{font-family:var(--serif);font-size:1rem}
+  .brand{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+  td input[type=number]{width:110px;padding:.45rem .6rem}
+  .saved{color:#9fdcae;font-size:.75rem;margin-left:.5rem}
+  .dirty{color:#e8cf8a;font-size:.75rem;margin-left:.5rem}
+  .empty{padding:2rem;text-align:center;color:var(--muted-2)}
+  .hint{color:var(--muted-2);font-size:.78rem;margin-top:.6rem}
+  .switch{display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;color:var(--muted)}
+  @media (max-width:640px){h1{font-size:1.5rem} main{padding:1rem .8rem 3rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="assets/logo-nav.jpg" alt="">
+    <div>
+      <strong>JKN Aromas</strong>
+      <span>Administración</span>
+    </div>
+  </div>
+  <div id="session" style="display:none">
+    <span class="count" id="whoami"></span>
+    <button type="button" id="logout">Salir</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- login -->
+  <section id="loginView">
+    <h1>Entrar al panel</h1>
+    <div class="card">
+      <div style="margin-bottom:.9rem">
+        <label for="email">Correo</label>
+        <input id="email" type="email" autocomplete="username" placeholder="tucorreo@gmail.com">
+      </div>
+      <div style="margin-bottom:1rem">
+        <label for="password">Contraseña</label>
+        <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+      </div>
+      <button class="primary" id="loginBtn" style="width:100%">Entrar</button>
+      <div class="msg" id="loginMsg"></div>
+      <p class="hint">El usuario se crea en Supabase → Authentication → Users.</p>
+    </div>
+  </section>
+
+  <!-- panel -->
+  <section id="adminView" style="display:none">
+    <h1>Perfumes</h1>
+    <div class="card" style="padding:1rem">
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Buscar por nombre o marca…" autocomplete="off">
+        <label class="switch"><input type="checkbox" id="onlyActive"> solo activos</label>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Perfume</th>
+              <th>Presentación</th>
+              <th>Precio RD$</th>
+              <th>Stock</th>
+              <th>Activo</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <p class="hint">Cambia el precio o el stock y pulsa <strong>Guardar</strong>. La web pública se actualiza al instante.</p>
+      <div class="msg" id="saveMsg"></div>
+    </div>
+  </section>
+
+  <section id="configView" style="display:none">
+    <h1>Falta conectar la base de datos</h1>
+    <div class="card">
+      <p>Edita <code>assets/js/supabase-config.js</code> y coloca la URL y la clave <em>anon</em> de tu proyecto de Supabase.</p>
+      <p class="hint"><a href="supabase/LEEME.md">Ver instrucciones</a></p>
+    </div>
+  </section>
+
+</main>
+
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

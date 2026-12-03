@@ -322,12 +322,17 @@
   var brandLabel = $("#brandLabel");
   var brandCountEl = $("#brandCount");
   var counts = {};
-  ITEMS.forEach(function (item) {
-    counts[item.brand] = (counts[item.brand] || 0) + 1;
-  });
-  var brandNames = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b, "es"); });
+  var brandNames = [];
+  var topBrands = [];
 
-  var topBrands = brandNames.slice().sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 12);
+  function computeBrands() {
+    counts = {};
+    ITEMS.forEach(function (item) {
+      counts[item.brand] = (counts[item.brand] || 0) + 1;
+    });
+    brandNames = Object.keys(counts).sort(function (a, b) { return a.localeCompare(b, "es"); });
+    topBrands = brandNames.slice().sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 12);
+  }
 
   function setBrandLabel(name) {
     brandLabel.textContent = name || "Todas las marcas";
@@ -396,35 +401,37 @@
   }
 
   /* ---------------- marcas destacadas + nube ---------------- */
-  (function brandsUI() {
-    var strip = $("#brandStrip");
-    strip.innerHTML = topBrands.map(function (name) {
+  var brandStripEl = $("#brandStrip");
+  var brandCloudEl = $("#brandCloud");
+
+  function renderBrandsUI() {
+    brandStripEl.innerHTML = topBrands.map(function (name) {
       return '<button class="brand-card" type="button" data-brand="' + esc(name) + '">' +
         '<span class="brand-card__name">' + esc(name) + "</span>" +
         '<span class="brand-card__count">' + counts[name] + "</span>" +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>' +
         "</button>";
     }).join("");
-    strip.addEventListener("click", function (event) {
-      var btn = event.target.closest("[data-brand]");
-      if (btn) applyBrand(btn.dataset.brand);
-    });
 
-    var cloud = $("#brandCloud");
-    cloud.innerHTML = brandNames.map(function (name) {
+    brandCloudEl.innerHTML = brandNames.map(function (name) {
       return '<button class="brand-chip" type="button" data-brand="' + esc(name) + '">' + esc(name) + "</button>";
     }).join("");
-    cloud.addEventListener("click", function (event) {
-      var btn = event.target.closest("[data-brand]");
-      if (btn) applyBrand(btn.dataset.brand);
-    });
 
     $("#allBrandsCount").textContent = "Ver todas las marcas (" + brandNames.length + ")";
     $("#brandAllCount").textContent = ITEMS.length;
-  })();
+  }
+
+  brandStripEl.addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-brand]");
+    if (btn) applyBrand(btn.dataset.brand);
+  });
+  brandCloudEl.addEventListener("click", function (event) {
+    var btn = event.target.closest("[data-brand]");
+    if (btn) applyBrand(btn.dataset.brand);
+  });
 
   /* ---------------- marquesina ---------------- */
-  (function marquee() {
+  function renderMarquee() {
     var host = $("#marquee");
     if (!host) return;
     var names = topBrands.concat(brandNames.slice(15, 30));
@@ -432,10 +439,10 @@
       return '<span class="marquee__item">' + esc(name) + '<span class="marquee__dot"></span></span>';
     }).join("");
     host.innerHTML = chunk + chunk;
-  })();
+  }
 
   /* ---------------- contadores del hero ---------------- */
-  (function counters() {
+  function renderCounters() {
     var total = ITEMS.length;
     var brands = brandNames.length;
     $$(".hero__stats [data-count]").forEach(function (el) {
@@ -467,7 +474,7 @@
       }, { threshold: 0.6 });
       $$(".hero__stats [data-count]").forEach(function (el) { io.observe(el); });
     }
-  })();
+  }
 
   /* ---------------- reveal al hacer scroll ---------------- */
   (function reveal() {
@@ -745,9 +752,68 @@
     });
   }
 
+  /* ---------------- base de datos (Supabase, opcional) ---------------- */
+  function loadRemoteCatalog() {
+    var cfg = window.JKN_SUPABASE || {};
+    if (!cfg.url || !cfg.anonKey) return Promise.resolve(null);
+    var base = String(cfg.url).replace(/\/+$/, "");
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 7000);
+    var url = base + "/rest/v1/perfumes?select=*&active=eq.true&order=brand.asc,name.asc";
+
+    return fetch(url, {
+      headers: { apikey: cfg.anonKey, Authorization: "Bearer " + cfg.anonKey },
+      signal: controller ? controller.signal : undefined
+    }).then(function (response) {
+      clearTimeout(timer);
+      if (!response.ok) throw new Error("http " + response.status);
+      return response.json();
+    }).then(function (rows) {
+      if (!Array.isArray(rows) || !rows.length) return null;
+      return rows.map(function (row) {
+        return {
+          id: row.id,
+          brand: row.brand || "",
+          name: row.name || "",
+          size: row.size || "",
+          ml: row.ml || 0,
+          price: row.price || 0,
+          img: row.img || "",
+          tags: row.tags || [],
+          set: !!row.is_set,
+          stock: row.stock,
+          sortname: normalize(row.name)
+        };
+      });
+    }).catch(function () {
+      clearTimeout(timer);
+      return null;
+    });
+  }
+
+  function startUI() {
+    computeBrands();
+    renderBrandsUI();
+    renderMarquee();
+    renderCounters();
+    setBrandLabel(state.brand);
+    render(true);
+  }
+
   /* ---------------- arranque ---------------- */
-  render(true);
-  setBrandLabel("");
+  startUI();
+
+  loadRemoteCatalog().then(function (items) {
+    if (!items || !items.length) return;
+    ITEMS = items;
+    state.brand = "";
+    state.q = "";
+    state.price = "all";
+    qInput.value = "";
+    clearQ.hidden = true;
+    startUI();
+    document.documentElement.setAttribute("data-fuente", "supabase");
+  });
 
   /* enlace directo #p=id */
   (function deepLink() {

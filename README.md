@@ -46,6 +46,11 @@ alternativa de GitHub Pages.
 | `assets/perfumes/` | Fotos de cada perfume (686 archivos). |
 | `assets/logo.jpg`, `logo-nav.jpg`, `favicon.png`, `og-image.jpg` | Logo e imágenes de marca. |
 | `tools/build_catalogo.py` | Convierte el PDF en los datos y las fotos. |
+| `tools/build_supabase.py` | Genera el SQL con el esquema y los 735 perfumes para Supabase. |
+| `tools/enhance_images.py` | Mejora las fotos a 1080 px en WebP. |
+| `tools/loadtest.py` | Test de carga (ver `TEST-DE-CARGA.md`). |
+| `admin.html` | Panel para editar precios y stock desde el celular. |
+| `supabase/` | SQL de la base de datos e instrucciones (`LEEME.md`). |
 | `tools/prepare_assets.py` | Genera el logo optimizado, el favicon y la imagen para redes. |
 | `serve.py` | Servidor local para pruebas. |
 
