@@ -21,25 +21,56 @@
   var pendiente = false;
   var recorridoBajando = 0;
 
+  var tactil = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  var BAJAR_PARA_OCULTAR = tactil ? 360 : 260;
+  var MINIMO_SCROLL = tactil ? 640 : 620;
+  var BAJADA_SOSTENIDA = tactil ? 1100 : 550;
+  var inicioBajada = 0;
+  var ultimoEvento = 0;
+
+  function mostrar() {
+    if (topbar) topbar.classList.remove("is-hidden");
+  }
+
   function manejarScroll() {
     var y = window.scrollY;
     var delta = y - ultimaY;
+    var ahora = Date.now();
     ultimaY = y;
+
+    if (ahora - ultimoEvento > 400) {
+      recorridoBajando = 0;
+      inicioBajada = 0;
+    }
+    ultimoEvento = ahora;
 
     if (topbar) topbar.classList.toggle("is-stuck", y > 40);
     if (toTop) toTop.classList.toggle("is-on", y > 700);
 
-    if (y <= 620) recorridoBajando = 0;
-    else if (delta > 0) recorridoBajando = delta < 300 ? recorridoBajando + delta : 0;
-    else if (delta < 0) recorridoBajando = 0;
-
-    if (topbar) {
-      if (recorridoBajando > 260 && y > 620) {
-        topbar.classList.add("is-hidden");
+    if (y <= MINIMO_SCROLL) {
+      recorridoBajando = 0;
+      inicioBajada = 0;
+    } else if (delta > 0) {
+      if (delta < 300) {
+        if (recorridoBajando === 0) inicioBajada = Date.now();
+        recorridoBajando += delta;
+      } else {
         recorridoBajando = 0;
-      } else if (delta < 0) {
-        topbar.classList.remove("is-hidden");
+        inicioBajada = 0;
       }
+    } else if (delta < 0) {
+      recorridoBajando = 0;
+      inicioBajada = 0;
+      mostrar();
+      pendiente = false;
+      return;
+    }
+
+    var bajadaSostenida = inicioBajada > 0 && (Date.now() - inicioBajada) >= BAJADA_SOSTENIDA;
+    if (recorridoBajando > BAJAR_PARA_OCULTAR && y > MINIMO_SCROLL && bajadaSostenida && topbar) {
+      topbar.classList.add("is-hidden");
+      recorridoBajando = 0;
+      inicioBajada = 0;
     }
     pendiente = false;
   }

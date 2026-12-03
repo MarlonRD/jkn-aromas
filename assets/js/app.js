@@ -89,40 +89,63 @@
   var pendiente = false;
   var recorridoBajando = 0;
 
-  var BAJAR_PARA_OCULTAR = 260;   // px seguidos bajando antes de esconderse
-  var MINIMO_SCROLL = 520;        // no se esconde al principio de la página
+  // En el móvil el scroll tiene inercia y avanza más rápido: se le exige más
+  // distancia y un tiempo mínimo antes de esconderse, para que se sienta igual
+  // que en la computadora.
+  var tactil = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+  var BAJAR_PARA_OCULTAR = tactil ? 360 : 260;
+  var MINIMO_SCROLL = tactil ? 640 : 520;
+  var BAJADA_SOSTENIDA = tactil ? 1100 : 550;   // ms bajando seguido antes de esconderse
+  var inicioBajada = 0;
+  var ultimoEvento = 0;
+
+  function mostrarBarra() {
+    if (floatSearch) floatSearch.classList.remove("is-hidden");
+    if (topbar) topbar.classList.remove("is-hidden");
+  }
 
   function manejarScroll() {
     var y = window.scrollY;
     var delta = y - ultimaY;
+    var ahora = Date.now();
     ultimaY = y;
+
+    // si el usuario se detuvo, se reinicia la cuenta de "bajada seguida"
+    if (ahora - ultimoEvento > 400) {
+      recorridoBajando = 0;
+      inicioBajada = 0;
+    }
+    ultimoEvento = ahora;
 
     if (topbar) topbar.classList.toggle("is-stuck", y > 40);
     if (toTop) toTop.classList.toggle("is-on", y > 700);
 
     if (y <= MINIMO_SCROLL) {
       recorridoBajando = 0;
+      inicioBajada = 0;
     } else if (delta > 0) {
-      // un salto grande (enlace, tecla Inicio/Fin) no cuenta como "bajar leyendo"
-      if (delta < 300) recorridoBajando += delta;
-      else recorridoBajando = 0;
+      if (delta < 300) {
+        if (recorridoBajando === 0) inicioBajada = Date.now();
+        recorridoBajando += delta;
+      } else {
+        // salto grande (enlace, tecla Inicio/Fin): no cuenta como bajar
+        recorridoBajando = 0;
+        inicioBajada = 0;
+      }
     } else if (delta < 0) {
       recorridoBajando = 0;
+      inicioBajada = 0;
+      mostrarBarra();
+      pendiente = false;
+      return;
     }
 
-    var ocultar = false;
-    if (recorridoBajando > BAJAR_PARA_OCULTAR && y > MINIMO_SCROLL) {
-      ocultar = true;
+    var bajadaSostenida = inicioBajada > 0 && (Date.now() - inicioBajada) >= BAJADA_SOSTENIDA;
+    if (recorridoBajando > BAJAR_PARA_OCULTAR && y > MINIMO_SCROLL && bajadaSostenida) {
+      if (floatSearch) floatSearch.classList.add("is-hidden");
+      if (topbar && y > 620) topbar.classList.add("is-hidden");
       recorridoBajando = 0;
-    }
-
-    if (floatSearch) {
-      if (ocultar) floatSearch.classList.add("is-hidden");
-      else if (delta < 0) floatSearch.classList.remove("is-hidden");
-    }
-    if (topbar) {
-      if (ocultar && y > 620) topbar.classList.add("is-hidden");
-      else if (delta < 0) topbar.classList.remove("is-hidden");
+      inicioBajada = 0;
     }
 
     pendiente = false;
