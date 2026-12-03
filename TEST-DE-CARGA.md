@@ -3,6 +3,8 @@
 Prueba hecha contra la web publicada: **https://marlonrd.github.io/jkn-aromas/**
 Fecha: 2026-12-03 · Herramienta propia: `tools/loadtest.py` (solo Python estándar).
 
+![Resultados del test de carga](docs/test-carga.png)
+
 ## Resultados
 
 | Prueba | Qué simula | Peticiones | OK | Errores | Tiempo | Ritmo | Latencia p50 / p95 |
