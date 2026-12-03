@@ -1,5 +1,8 @@
 # JKN Aromas · Web del catálogo
 
+**En línea:** <https://marlonrd.github.io/jkn-aromas/>
+**Repositorio:** <https://github.com/MarlonRD/jkn-aromas>
+
 Sitio estático (HTML + CSS + JavaScript) con el catálogo completo de perfumes
 JKN Aromas: **735 fragancias**, **119 marcas** y **686 fotos** extraídas del PDF
 oficial. Tema negro con dorado, animaciones fluidas y adaptado a teléfonos.
