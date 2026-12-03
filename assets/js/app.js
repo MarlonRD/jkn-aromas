@@ -186,7 +186,7 @@
 
     var media = item.img
       ? '<div class="card__frame"><img src="' + esc(item.img) + '" alt="' + esc(item.brand + " " + item.name + " " + item.size) +
-        '" width="150" height="150" loading="lazy" decoding="async"></div>'
+        '" width="1080" height="1080" loading="lazy" decoding="async"></div>'
       : '<div class="card__empty">' + BOTTLE + "<span>Foto no disponible</span></div>";
 
     return '<article class="card" data-id="' + esc(item.id) + '" tabindex="0" role="button" ' +

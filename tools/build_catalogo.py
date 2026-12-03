@@ -5,7 +5,7 @@ Convierte el PDF oficial del catálogo en datos listos para la web:
 
     catalogo.pdf  ->  assets/data/catalogo.json   (datos para APIs / consultas)
                       assets/data/catalogo.js     (datos que consume la web)
-                      assets/perfumes/*.jpg       (fotos de cada perfume)
+                      assets/perfumes/*.webp      (fotos de cada perfume, 1080 px)
 
 Uso:
     python tools/build_catalogo.py                 # usa JKN_AROMAS_Catalogo_Completo_245_Paginas.pdf
@@ -15,6 +15,7 @@ Dependencias: Pillow (pip install pillow)
 """
 
 import hashlib
+import io
 import json
 import os
 import re
@@ -22,12 +23,16 @@ import sys
 import time
 import zlib
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_PDF = os.path.join(ROOT, "JKN_AROMAS_Catalogo_Completo_245_Paginas.pdf")
 IMG_DIR = os.path.join(ROOT, "assets", "perfumes")
 DATA_DIR = os.path.join(ROOT, "assets", "data")
+
+# Las fotos del PDF vienen a 150 px: se reescalan a 1080 px con enfocado suave.
+IMAGE_SIZE = 1080
+IMAGE_QUALITY = 86
 
 
 # --------------------------------------------------------------------------
@@ -291,52 +296,58 @@ def read_bytes(path, attempts=6):
 
 
 def save_image(pdf, objnum, dest):
+    """Extrae la foto del PDF y la guarda a 1080 px en WebP (nítida y ligera)."""
     body = pdf.objs.get(objnum)
     if not body:
         return False
     raw, head = pdf.stream(body)
     if raw is None:
         return False
-    if b"DCTDecode" in head:
-        open(dest, "wb").write(raw)
-        return True
-    w = int((re.search(rb"/Width\s+(\d+)", head) or [None, 0])[1])
-    h = int((re.search(rb"/Height\s+(\d+)", head) or [None, 0])[1])
-    cs = (re.search(rb"/ColorSpace\s*/(\w+)", head) or [None, b"DeviceRGB"])[1]
-    channels = 3 if b"RGB" in cs else (1 if b"Gray" in cs else 4)
-    stride = w * channels
     try:
-        if len(raw) == w * h * channels:
-            pixels = raw
+        if b"DCTDecode" in head:
+            image = Image.open(io.BytesIO(raw)).convert("RGB")
         else:
-            pixels, prev = bytearray(), bytearray(stride)
-            for row in range(h):
-                start = row * (stride + 1)
-                ftype = raw[start]
-                line = bytearray(raw[start + 1:start + 1 + stride])
-                if ftype == 1:
-                    for i in range(channels, stride):
-                        line[i] = (line[i] + line[i - channels]) & 0xFF
-                elif ftype == 2:
-                    for i in range(stride):
-                        line[i] = (line[i] + prev[i]) & 0xFF
-                elif ftype == 3:
-                    for i in range(stride):
-                        left = line[i - channels] if i >= channels else 0
-                        line[i] = (line[i] + ((left + prev[i]) >> 1)) & 0xFF
-                elif ftype == 4:
-                    for i in range(stride):
-                        left = line[i - channels] if i >= channels else 0
-                        up = prev[i]
-                        corner = prev[i - channels] if i >= channels else 0
-                        p = left + up - corner
-                        pa, pb, pc = abs(p - left), abs(p - up), abs(p - corner)
-                        pred = left if (pa <= pb and pa <= pc) else (up if pb <= pc else corner)
-                        line[i] = (line[i] + pred) & 0xFF
-                pixels.extend(line)
-                prev = line
-        mode = "RGB" if channels == 3 else ("L" if channels == 1 else "RGBA")
-        Image.frombytes(mode, (w, h), bytes(pixels)).convert("RGB").save(dest, "JPEG", quality=86)
+            w = int((re.search(rb"/Width\s+(\d+)", head) or [None, 0])[1])
+            h = int((re.search(rb"/Height\s+(\d+)", head) or [None, 0])[1])
+            cs = (re.search(rb"/ColorSpace\s*/(\w+)", head) or [None, b"DeviceRGB"])[1]
+            channels = 3 if b"RGB" in cs else (1 if b"Gray" in cs else 4)
+            stride = w * channels
+            if len(raw) == w * h * channels:
+                pixels = raw
+            else:
+                pixels, prev = bytearray(), bytearray(stride)
+                for row in range(h):
+                    start = row * (stride + 1)
+                    ftype = raw[start]
+                    line = bytearray(raw[start + 1:start + 1 + stride])
+                    if ftype == 1:
+                        for i in range(channels, stride):
+                            line[i] = (line[i] + line[i - channels]) & 0xFF
+                    elif ftype == 2:
+                        for i in range(stride):
+                            line[i] = (line[i] + prev[i]) & 0xFF
+                    elif ftype == 3:
+                        for i in range(stride):
+                            left = line[i - channels] if i >= channels else 0
+                            line[i] = (line[i] + ((left + prev[i]) >> 1)) & 0xFF
+                    elif ftype == 4:
+                        for i in range(stride):
+                            left = line[i - channels] if i >= channels else 0
+                            up = prev[i]
+                            corner = prev[i - channels] if i >= channels else 0
+                            p = left + up - corner
+                            pa, pb, pc = abs(p - left), abs(p - up), abs(p - corner)
+                            pred = left if (pa <= pb and pa <= pc) else (up if pb <= pc else corner)
+                            line[i] = (line[i] + pred) & 0xFF
+                    pixels.extend(line)
+                    prev = line
+            mode = "RGB" if channels == 3 else ("L" if channels == 1 else "RGBA")
+            image = Image.frombytes(mode, (w, h), bytes(pixels)).convert("RGB")
+
+        if image.size != (IMAGE_SIZE, IMAGE_SIZE):
+            image = image.resize((IMAGE_SIZE, IMAGE_SIZE), Image.LANCZOS)
+        image = image.filter(ImageFilter.UnsharpMask(radius=2.2, percent=85, threshold=3))
+        image.save(dest, "WEBP", quality=IMAGE_QUALITY, method=6)
         return True
     except Exception as exc:                                  # pragma: no cover
         print("  ! no se pudo convertir la imagen %s (%s)" % (objnum, exc))
@@ -394,9 +405,9 @@ def attach_images(pdf, items, pages):
             objnum = xobjects.get(name)
             if not objnum:
                 continue
-            dest = os.path.join(IMG_DIR, item["id"] + ".jpg")
+            dest = os.path.join(IMG_DIR, item["id"] + ".webp")
             if save_image(pdf, objnum, dest):
-                item["img"] = "assets/perfumes/" + item["id"] + ".jpg"
+                item["img"] = "assets/perfumes/" + item["id"] + ".webp"
 
     # marca de agua / placeholders repetidos en varias páginas -> sin foto
     signatures = {}

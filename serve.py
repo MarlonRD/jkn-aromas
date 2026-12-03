@@ -6,10 +6,15 @@ Servidor local para ver la web de JKN Aromas.
     python serve.py 5500       # otro puerto
 """
 
+import mimetypes
 import os
 import sys
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("image/svg+xml", ".svg")
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 

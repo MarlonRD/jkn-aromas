@@ -12,6 +12,17 @@ persona puede abrir desde el teléfono.
 
 ## ⭐ Cloudflare Pages · subida directa (sin GitHub, URL `jknaromas.pages.dev`)
 
+Hay dos formas. La **B** es la más rápida si quieres que se haga todo solo.
+
+### B. Con un doble clic (no compartes ningún dato)
+
+Clic derecho en **`publicar-cloudflare.ps1`** → *Ejecutar con PowerShell*.
+El script abre el navegador para que inicies sesión (o crees la cuenta gratis) en
+Cloudflare; tú pulsas **Allow** y él crea el proyecto `jknaromas` y sube la web.
+No hay que copiar tokens ni contraseñas.
+
+### A. Subiendo el ZIP a mano
+
 Ya está todo empaquetado en **`jkn-aromas-pages.zip`** (699 archivos, 3.5 MB).
 
 1. Crea una cuenta gratis en <https://dash.cloudflare.com/sign-up>.
@@ -26,7 +37,7 @@ Ya está todo empaquetado en **`jkn-aromas-pages.zip`** (699 archivos, 3.5 MB).
    ### 👉 https://jknaromas.pages.dev
 
 Para actualizar el catálogo: vuelve a **Create new deployment** y sube un ZIP
-nuevo (o el mismo con los cambios).
+nuevo (o el mismo con los cambios), o ejecuta otra vez el script.
 
 **Dominio propio (`jknaromas.store`):** en el proyecto → **Custom domains** →
 **Set up a custom domain** y escribe el dominio. Si lo compras en Cloudflare, los

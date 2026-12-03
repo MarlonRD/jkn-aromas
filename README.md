@@ -23,13 +23,17 @@ pero con el servidor es más parecido a la web real.)
 
 ## 2. Publicarla para todo el mundo
 
-El proyecto ya está listo como repositorio git. Lo más rápido:
+**En línea ahora mismo:** <https://marlonrd.github.io/jkn-aromas/>
 
-**Clic derecho en `publicar.ps1` → “Ejecutar con PowerShell”.** Crea el
-repositorio en GitHub, sube la web, activa GitHub Pages y ajusta los enlaces.
+Para una dirección sin “github” (tipo `https://jknaromas.pages.dev`):
 
-También puedes hacerlo sin comandos con **GitHub Desktop**. Los pasos exactos
-están en **[DEPLOY.md](DEPLOY.md)**, junto con la alternativa de Cloudflare Pages.
+- **Doble clic en `publicar-cloudflare.ps1`** → se abre Cloudflare en tu
+  navegador, entras y la web queda publicada. No hay que copiar datos.
+- O sube a mano **`jkn-aromas-pages.zip`** en el panel de Cloudflare Pages
+  (Workers & Pages → Create → Pages → Upload assets).
+
+Los pasos detallados están en **[DEPLOY.md](DEPLOY.md)**, junto con la
+alternativa de GitHub Pages.
 
 ## 3. Qué hay en cada carpeta
 
