@@ -804,7 +804,7 @@ svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;st
   position:fixed;top:74px;left:50%;z-index:96;
   width:min(660px,calc(100% - 2rem));
   transform:translateX(-50%);
-  transition:transform .55s cubic-bezier(.22,.61,.36,1),opacity .4s var(--ease);
+  transition:transform .72s cubic-bezier(.16,.84,.32,1),opacity .55s var(--ease);
   will-change:transform;
 }
 .float-search.is-hidden{transform:translate(-50%,-180%);opacity:0;pointer-events:none}

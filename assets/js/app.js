@@ -89,8 +89,8 @@
   var pendiente = false;
   var recorridoBajando = 0;
 
-  var BAJAR_PARA_OCULTAR = 170;   // px seguidos bajando antes de esconderse
-  var MINIMO_SCROLL = 420;        // no se esconde al principio de la página
+  var BAJAR_PARA_OCULTAR = 260;   // px seguidos bajando antes de esconderse
+  var MINIMO_SCROLL = 520;        // no se esconde al principio de la página
 
   function manejarScroll() {
     var y = window.scrollY;
@@ -100,7 +100,9 @@
     if (topbar) topbar.classList.toggle("is-stuck", y > 40);
     if (toTop) toTop.classList.toggle("is-on", y > 700);
 
-    if (delta > 0) {
+    if (y <= MINIMO_SCROLL) {
+      recorridoBajando = 0;
+    } else if (delta > 0) {
       // un salto grande (enlace, tecla Inicio/Fin) no cuenta como "bajar leyendo"
       if (delta < 300) recorridoBajando += delta;
       else recorridoBajando = 0;
@@ -119,7 +121,7 @@
       else if (delta < 0) floatSearch.classList.remove("is-hidden");
     }
     if (topbar) {
-      if (ocultar && y > 520) topbar.classList.add("is-hidden");
+      if (ocultar && y > 620) topbar.classList.add("is-hidden");
       else if (delta < 0) topbar.classList.remove("is-hidden");
     }
 

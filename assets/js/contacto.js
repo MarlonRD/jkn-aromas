@@ -29,11 +29,12 @@
     if (topbar) topbar.classList.toggle("is-stuck", y > 40);
     if (toTop) toTop.classList.toggle("is-on", y > 700);
 
-    if (delta > 0) recorridoBajando = delta < 300 ? recorridoBajando + delta : 0;
+    if (y <= 620) recorridoBajando = 0;
+    else if (delta > 0) recorridoBajando = delta < 300 ? recorridoBajando + delta : 0;
     else if (delta < 0) recorridoBajando = 0;
 
     if (topbar) {
-      if (recorridoBajando > 170 && y > 520) {
+      if (recorridoBajando > 260 && y > 620) {
         topbar.classList.add("is-hidden");
         recorridoBajando = 0;
       } else if (delta < 0) {
