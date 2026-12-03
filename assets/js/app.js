@@ -250,6 +250,13 @@
   }
 
   /* ---------------- tarjetas ---------------- */
+  function imageUrl(path) {
+    if (!path) return "";
+    if (/^(https?:)?\/\//i.test(path) || path.charAt(0) === "/") return path;
+    // las páginas de marca viven en /marca/<slug>/, así que suben dos niveles
+    return (PAGE === "marca" ? "../../" : "") + path;
+  }
+
   var BOTTLE = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
     '<path d="M26 8h12v6l4 4v6c2.6 2 4 4.6 4 7.6V52a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4V31.6c0-3 1.4-5.6 4-7.6v-6l4-4z"/>' +
     '<path d="M22 34h20M28 18h8"/></svg>';
@@ -264,7 +271,7 @@
     }
 
     var media = item.img
-      ? '<div class="card__frame"><img src="' + esc(item.img) + '" alt="' + esc(item.brand + " " + item.name + " " + item.size) +
+      ? '<div class="card__frame"><img src="' + esc(imageUrl(item.img)) + '" alt="' + esc(item.brand + " " + item.name + " " + item.size) +
         '" width="1080" height="1080" loading="lazy" decoding="async"></div>'
       : '<div class="card__empty">' + BOTTLE + "<span>Foto no disponible</span></div>";
 
@@ -599,18 +606,59 @@
         "<h3>" + esc(name) + "<small>" + counts[name] + " perfumes</small></h3>" +
         '<a class="brand-section__link" href="' + brandUrl(name) + '">Ver los ' + counts[name] + " →</a>" +
         "</div>" +
+        '<div class="rail-wrap">' +
+        '<button type="button" class="rail__nav rail__nav--prev" data-dir="-1" aria-label="Ver perfumes anteriores de ' +
+        esc(name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>' +
         '<div class="rail">' + lista.map(cardHTML).join("") + "</div>" +
+        '<button type="button" class="rail__nav rail__nav--next" data-dir="1" aria-label="Ver m\u00e1s perfumes de ' +
+        esc(name) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' +
+        "</div>" +
         "</section>";
     }).join("");
+
+    $$(".rail", brandSectionsEl).forEach(function (rail) {
+      rail.addEventListener("scroll", function () { actualizarFlechas(rail); }, { passive: true });
+      actualizarFlechas(rail);
+    });
+  }
+
+  function actualizarFlechas(rail) {
+    if (!rail || !rail.parentNode) return;
+    var wrap = rail.parentNode;
+    var prev = wrap.querySelector('[data-dir="-1"]');
+    var next = wrap.querySelector('[data-dir="1"]');
+    if (!prev || !next) return;
+    var max = rail.scrollWidth - rail.clientWidth;
+    prev.disabled = rail.scrollLeft <= 4;
+    next.disabled = rail.scrollLeft >= max - 4;
+    wrap.classList.toggle("is-scrollable", max > 8);
   }
 
   if (brandSectionsEl) {
     brandSectionsEl.addEventListener("click", function (event) {
+      var nav = event.target.closest("[data-dir]");
+      if (nav) {
+        var rail = nav.parentNode.querySelector(".rail");
+        if (!rail) return;
+        var paso = Math.max(220, Math.round(rail.clientWidth * 0.8)) * Number(nav.dataset.dir);
+        try {
+          rail.scrollBy({ left: paso, behavior: "smooth" });
+        } catch (error) {
+          rail.scrollLeft += paso;
+        }
+        setTimeout(function () { actualizarFlechas(rail); }, 400);
+        return;
+      }
+
       var card = event.target.closest(".card");
       if (!card) return;
       event.preventDefault();
       openSheet(card.dataset.id);
     });
+
+    window.addEventListener("resize", function () {
+      $$(".rail", brandSectionsEl).forEach(actualizarFlechas);
+    }, { passive: true });
   }
 
   /* ---------------- autocompletado del buscador ---------------- */
@@ -707,7 +755,7 @@
     suggestEl.innerHTML = lista.map(function (item, i) {
       return '<button type="button" class="suggest__item" role="option" data-index="' + i +
         '" id="sug-' + i + '">' +
-        (item.img ? '<img src="' + esc(item.img) + '" alt="" loading="lazy">' : '<span class="suggest__dot"></span>') +
+        (item.img ? '<img src="' + esc(imageUrl(item.img)) + '" alt="" loading="lazy">' : '<span class="suggest__dot"></span>') +
         '<span class="suggest__text"><b>' + esc(item.name) + "</b><span>" + esc(item.brand) + " · " + esc(item.size) + "</span></span>" +
         '<span class="suggest__price">' + money(item.price) + "</span>" +
         "</button>";
@@ -896,7 +944,7 @@
     }).join("");
 
     if (item.img) {
-      sheetImg.src = item.img;
+      sheetImg.src = imageUrl(item.img);
       sheetImg.alt = item.brand + " " + item.name + " " + item.size;
       sheetImg.parentNode.classList.remove("no-photo");
     } else {

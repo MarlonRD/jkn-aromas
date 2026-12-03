@@ -915,6 +915,22 @@ textarea{ -webkit-user-select:text; user-select:text; -webkit-tap-highlight-colo
 .rail::-webkit-scrollbar{display:none}
 .rail .card{flex:0 0 196px;scroll-snap-align:start}
 
+/* flechas del carrusel */
+.rail-wrap{position:relative}
+.rail__nav{
+  position:absolute;top:calc(50% - 14px);transform:translateY(-50%);z-index:4;
+  width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(10,9,8,.92);border:1px solid rgba(212,175,55,.45);color:var(--gold-2);
+  box-shadow:0 12px 26px -14px #000;transition:background .25s,border-color .25s,opacity .25s,transform .25s;
+  backdrop-filter:blur(8px);cursor:pointer;
+}
+.rail__nav svg{width:17px;height:17px}
+.rail__nav:hover{background:rgba(212,175,55,.22);border-color:var(--gold);transform:translateY(-50%) scale(1.06)}
+.rail__nav:disabled{opacity:0;pointer-events:none}
+.rail__nav--prev{left:-12px}
+.rail__nav--next{right:-12px}
+.rail-wrap:not(.is-scrollable) .rail__nav{display:none}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width:1080px){
   .hero__inner{grid-template-columns:1fr;text-align:center;gap:1.2rem}
@@ -1000,6 +1016,10 @@ textarea{ -webkit-user-select:text; user-select:text; -webkit-tap-highlight-colo
   .card__size{font-size:.63rem}
   .card__price{font-size:.98rem}
   .card__cta{display:none}
+  .rail .card{flex:0 0 168px}
+  .rail__nav{width:34px;height:34px}
+  .rail__nav--prev{left:-8px}
+  .rail__nav--next{right:-8px}
   .card:hover{transform:none}
   .sheet__actions .btn{flex:1 1 100%}
   .contact__card{border-radius:22px}
