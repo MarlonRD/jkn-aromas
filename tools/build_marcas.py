@@ -79,6 +79,28 @@ def bloque(texto, nombre):
     return encontrado.group(1) if encontrado else ""
 
 
+def borrar(ruta):
+    """Borra una carpeta aunque OneDrive/Windows deje algún archivo bloqueado."""
+    try:
+        shutil.rmtree(ruta)
+    except PermissionError:
+        for base, carpetas, archivos in os.walk(ruta, topdown=False):
+            for nombre in archivos:
+                try:
+                    os.remove(os.path.join(base, nombre))
+                except OSError:
+                    pass
+            for nombre in carpetas:
+                try:
+                    os.rmdir(os.path.join(base, nombre))
+                except OSError:
+                    pass
+        try:
+            os.rmdir(ruta)
+        except OSError:
+            pass
+
+
 def main():
     plantilla = open(INDEX, encoding="utf-8").read()
     datos = json.load(open(DATA, encoding="utf-8"))
@@ -105,7 +127,7 @@ def main():
     cola = cuerpo.split("</main>", 1)[1]
 
     if os.path.isdir(MARCAS_DIR):
-        shutil.rmtree(MARCAS_DIR)
+        borrar(MARCAS_DIR)
 
     mapa = {}
     generadas = 0

@@ -251,6 +251,8 @@
   var results = $("#results");
   var empty = $("#empty");
   var pager = $("#pager");
+  var qInput = $("#q");
+  var clearQ = $("#clearQ");
 
   function render(reset) {
     var filtered = ITEMS.filter(function (item) {
@@ -300,7 +302,7 @@
     var partes = [];
     partes.push('<button type="button" class="pager__step" data-page="' + (actual - 1) + '"' +
       (actual === 1 ? " disabled" : "") + ' aria-label="Página anterior">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> Anterior</button>');
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> Página anterior</button>');
 
     var anterior = 0;
     numeros.forEach(function (numero) {
@@ -314,7 +316,7 @@
 
     partes.push('<button type="button" class="pager__step" data-page="' + (actual + 1) + '"' +
       (actual === total ? " disabled" : "") + ' aria-label="Página siguiente">' +
-      'Siguiente <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>');
+      'Siguiente página <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>');
 
     pager.innerHTML = partes.join("") +
       '<p class="pager__info">Página <b>' + actual + "</b> de " + total +
@@ -358,17 +360,11 @@
   });
 
   /* ---------------- filtros ---------------- */
-  var qInput = $("#q");
-  var clearQ = $("#clearQ");
   var searchNow = debounce(function (value) {
     state.q = value.trim();
     render(true);
   }, 160);
 
-  qInput.addEventListener("input", function () {
-    clearQ.hidden = !qInput.value;
-    searchNow(qInput.value);
-  });
   clearQ.addEventListener("click", function () {
     qInput.value = "";
     clearQ.hidden = true;
@@ -553,6 +549,209 @@
     var btn = event.target.closest("[data-brand]");
     if (btn) applyBrand(btn.dataset.brand);
   });
+
+  /* ---------------- apartados de las marcas más grandes ---------------- */
+  var brandSectionsEl = $("#brandSections");
+
+  function renderBrandSections() {
+    if (!brandSectionsEl) return;
+    var top = topBrands.slice(0, 6);
+    brandSectionsEl.innerHTML = top.map(function (name) {
+      var lista = ITEMS.filter(function (item) { return item.brand === name; }).slice(0, 12);
+      return '<section class="brand-section">' +
+        '<div class="brand-section__head">' +
+        "<h3>" + esc(name) + "<small>" + counts[name] + " perfumes</small></h3>" +
+        '<a class="brand-section__link" href="' + brandUrl(name) + '">Ver los ' + counts[name] + " →</a>" +
+        "</div>" +
+        '<div class="rail">' + lista.map(cardHTML).join("") + "</div>" +
+        "</section>";
+    }).join("");
+  }
+
+  if (brandSectionsEl) {
+    brandSectionsEl.addEventListener("click", function (event) {
+      var card = event.target.closest(".card");
+      if (!card) return;
+      event.preventDefault();
+      openSheet(card.dataset.id);
+    });
+  }
+
+  /* ---------------- autocompletado del buscador ---------------- */
+  var suggestEl = $("#suggest");
+  var filas = [];
+  var indice = -1;
+
+  function construirIndice() {
+    filas = ITEMS.map(function (item) {
+      return {
+        item: item,
+        nombre: normalize(item.name),
+        marca: normalize(item.brand),
+        texto: normalize(item.brand + " " + item.name + " " + item.size)
+      };
+    });
+  }
+
+  /* distancia de edición recortada (tolera errores de escritura) */
+  function distancia(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var previa = new Array(b.length + 1);
+    var actual = new Array(b.length + 1);
+    for (var j = 0; j <= b.length; j++) previa[j] = j;
+    for (var i = 1; i <= a.length; i++) {
+      actual[0] = i;
+      var minimo = actual[0];
+      for (var k = 1; k <= b.length; k++) {
+        var costo = a.charAt(i - 1) === b.charAt(k - 1) ? 0 : 1;
+        actual[k] = Math.min(previa[k] + 1, actual[k - 1] + 1, previa[k - 1] + costo);
+        if (actual[k] < minimo) minimo = actual[k];
+      }
+      if (minimo > max) return max + 1;
+      var cambio = previa;
+      previa = actual;
+      actual = cambio;
+    }
+    return previa[b.length];
+  }
+
+  function puntaje(term, fila) {
+    if (fila.nombre.indexOf(term) === 0) return 100;
+    if (fila.marca.indexOf(term) === 0) return 92;
+    if (fila.nombre.indexOf(term) !== -1) return 78;
+    if (fila.marca.indexOf(term) !== -1) return 66;
+    if (fila.texto.indexOf(term) !== -1) return 58;
+
+    var palabras = fila.texto.split(/\s+/);
+    for (var p = 0; p < palabras.length; p++) {
+      if (palabras[p].indexOf(term) === 0) return 84;
+    }
+    if (term.length >= 3) {
+      var tolerancia = term.length <= 4 ? 1 : 2;
+      if (distancia(term, fila.nombre.slice(0, term.length + tolerancia), tolerancia) <= tolerancia) return 52;
+      if (distancia(term, fila.marca, tolerancia) <= tolerancia) return 46;
+      for (var w = 0; w < palabras.length; w++) {
+        if (palabras[w].length > 2 && distancia(term, palabras[w], tolerancia) <= tolerancia) return 40;
+      }
+    }
+    return 0;
+  }
+
+  function calcularSugerencias(term) {
+    var limpio = normalize(term).trim();
+    if (!suggestEl || limpio.length < 2) return [];
+    var palabras = limpio.split(/\s+/).filter(Boolean);
+    var resultados = [];
+    for (var i = 0; i < filas.length; i++) {
+      var total = 0;
+      var valido = true;
+      for (var w = 0; w < palabras.length; w++) {
+        var valor = puntaje(palabras[w], filas[i]);
+        if (!valor) { valido = false; break; }
+        total += valor;
+      }
+      if (valido) resultados.push({ fila: filas[i], valor: total / palabras.length });
+    }
+    resultados.sort(function (a, b) {
+      return b.valor - a.valor || a.fila.nombre.localeCompare(b.fila.nombre, "es");
+    });
+    return resultados.slice(0, 8).map(function (r) { return r.fila.item; });
+  }
+
+  function pintarSugerencias(lista) {
+    if (!suggestEl) return;
+    indice = -1;
+    sugerenciasActuales = lista;
+    if (!lista.length) {
+      suggestEl.hidden = true;
+      suggestEl.innerHTML = "";
+      qInput.setAttribute("aria-expanded", "false");
+      return;
+    }
+    suggestEl.innerHTML = lista.map(function (item, i) {
+      return '<button type="button" class="suggest__item" role="option" data-index="' + i +
+        '" id="sug-' + i + '">' +
+        (item.img ? '<img src="' + esc(item.img) + '" alt="" loading="lazy">' : '<span class="suggest__dot"></span>') +
+        '<span class="suggest__text"><b>' + esc(item.name) + "</b><span>" + esc(item.brand) + " · " + esc(item.size) + "</span></span>" +
+        '<span class="suggest__price">' + money(item.price) + "</span>" +
+        "</button>";
+    }).join("");
+    suggestEl.hidden = false;
+    qInput.setAttribute("aria-expanded", "true");
+  }
+
+  var sugerenciasActuales = [];
+
+  function actualizarSugerencias(valor) {
+    pintarSugerencias(calcularSugerencias(valor));
+  }
+
+  function cerrarSugerencias() {
+    if (!suggestEl) return;
+    suggestEl.hidden = true;
+    indice = -1;
+    qInput.setAttribute("aria-expanded", "false");
+  }
+
+  function elegirSugerencia(posicion) {
+    var item = sugerenciasActuales[posicion];
+    if (!item) return;
+    qInput.value = item.name;
+    clearQ.hidden = false;
+    state.q = item.name;
+    cerrarSugerencias();
+    render(true);
+    openSheet(item.id);
+  }
+
+  if (suggestEl) {
+    var sugerirDebounce = debounce(function (valor) { actualizarSugerencias(valor); }, 130);
+
+    qInput.addEventListener("input", function () {
+      clearQ.hidden = !qInput.value;
+      searchNow(qInput.value);
+      sugerirDebounce(qInput.value);
+    });
+
+    qInput.addEventListener("keydown", function (event) {
+      var abierto = !suggestEl.hidden && sugerenciasActuales.length > 0;
+      if (event.key === "ArrowDown" && abierto) {
+        event.preventDefault();
+        indice = (indice + 1) % sugerenciasActuales.length;
+      } else if (event.key === "ArrowUp" && abierto) {
+        event.preventDefault();
+        indice = indice <= 0 ? sugerenciasActuales.length - 1 : indice - 1;
+      } else if (event.key === "Enter" && abierto && indice >= 0) {
+        event.preventDefault();
+        elegirSugerencia(indice);
+        return;
+      } else if (event.key === "Escape") {
+        cerrarSugerencias();
+        return;
+      } else {
+        return;
+      }
+      var botones = $$("#suggest .suggest__item");
+      botones.forEach(function (boton, i) {
+        boton.classList.toggle("is-active", i === indice);
+      });
+      if (botones[indice]) {
+        qInput.setAttribute("aria-activedescendant", botones[indice].id);
+        botones[indice].scrollIntoView({ block: "nearest" });
+      }
+    });
+
+    suggestEl.addEventListener("mousedown", function (event) {
+      var boton = event.target.closest(".suggest__item");
+      if (!boton) return;
+      event.preventDefault();
+      elegirSugerencia(Number(boton.dataset.index));
+    });
+
+    document.addEventListener("click", function (event) {
+      if (!event.target.closest(".search-wrap")) cerrarSugerencias();
+    });
+  }
 
   /* ---------------- marquesina ---------------- */
   function renderMarquee() {
@@ -918,7 +1117,9 @@
 
   function startUI() {
     computeBrands();
+    construirIndice();
     renderBrandsUI();
+    renderBrandSections();
     renderMarquee();
     renderCounters();
     setBrandLabel(state.brand);

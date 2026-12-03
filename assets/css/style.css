@@ -801,6 +801,66 @@ svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;st
   font-size:.82rem;color:var(--muted-2);
 }
 
+/* ============ AUTOCOMPLETADO ============ */
+.search-wrap{position:relative;flex:1 1 260px;min-width:0}
+.search-wrap .search{width:100%;flex:none}
+.suggest{
+  position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:60;
+  background:rgba(12,11,9,.98);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 30px 60px -24px rgba(0,0,0,.95);
+  padding:.35rem;max-height:min(58vh,420px);overflow-y:auto;
+  backdrop-filter:blur(14px);
+}
+.suggest[hidden]{display:none}
+.suggest__item{
+  display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;
+  padding:.5rem .6rem;border-radius:11px;border:0;background:none;color:var(--cream);
+  transition:background .2s;
+}
+.suggest__item:hover,.suggest__item.is-active{background:rgba(212,175,55,.14)}
+.suggest__item img{
+  width:40px;height:40px;object-fit:contain;border-radius:8px;background:#f6f0e3;flex-shrink:0;
+}
+.suggest__dot{
+  width:40px;height:40px;border-radius:8px;flex-shrink:0;
+  background:radial-gradient(circle at 50% 40%,rgba(212,175,55,.3),rgba(212,175,55,.05));
+  border:1px solid rgba(212,175,55,.2);
+}
+.suggest__text{display:flex;flex-direction:column;min-width:0;flex:1}
+.suggest__text b{
+  font-family:var(--serif);font-weight:500;font-size:1rem;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.suggest__text span{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.suggest__price{font-family:var(--serif);color:var(--gold-2);font-size:.95rem;white-space:nowrap}
+
+/* ============ APARTADOS DE MARCAS ============ */
+.brand-sections{margin:0 0 2.4rem}
+.brand-section{margin-bottom:1.7rem}
+.brand-section__head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.85rem;
+}
+.brand-section__head h3{
+  font-family:var(--serif);font-weight:400;font-size:clamp(1.35rem,2.6vw,1.75rem);
+  margin:0;color:var(--cream);letter-spacing:.01em;
+}
+.brand-section__head h3 small{
+  font-family:var(--sans);font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--muted-2);margin-left:.7rem;
+}
+.brand-section__link{
+  font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-2);
+  border-bottom:1px solid rgba(212,175,55,.35);padding-bottom:2px;white-space:nowrap;transition:.3s;
+}
+.brand-section__link:hover{color:#fff;border-color:#fff}
+.rail{
+  display:flex;gap:.8rem;overflow-x:auto;padding-bottom:.7rem;
+  scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;
+}
+.rail::-webkit-scrollbar{display:none}
+.rail .card{flex:0 0 196px;scroll-snap-align:start}
+
 /* ============ RESPONSIVE ============ */
 @media (max-width:1080px){
   .hero__inner{grid-template-columns:1fr;text-align:center;gap:1.2rem}

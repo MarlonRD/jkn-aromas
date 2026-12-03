@@ -65,11 +65,15 @@
   <section class="catalog" id="catalogo">
     <div class="toolbar" id="toolbar">
       <div class="toolbar__row">
-        <label class="search" for="q">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input id="q" type="search" placeholder="Buscar por perfume o marca…" autocomplete="off" spellcheck="false">
-          <button type="button" class="search__clear" id="clearQ" aria-label="Borrar búsqueda" hidden>&times;</button>
-        </label>
+        <div class="search-wrap">
+          <label class="search" for="q">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="Buscar por perfume o marca…" autocomplete="off" spellcheck="false"
+                   role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggest">
+            <button type="button" class="search__clear" id="clearQ" aria-label="Borrar búsqueda" hidden>&times;</button>
+          </label>
+          <div class="suggest" id="suggest" role="listbox" aria-label="Sugerencias de perfumes" hidden></div>
+        </div>
 
         <button type="button" class="btn btn--filter" id="brandBtn" aria-haspopup="dialog" aria-expanded="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
@@ -121,9 +125,11 @@
   <section class="brands" id="marcas">
     <div class="section-head">
       <p class="eyebrow"><span class="eyebrow__line"></span>Casas de perfumería</p>
-      <h2 class="section-title">Explora por <em>marca</em></h2>
-      <p class="section-lead">Las casas más buscadas y todas las que forman parte del catálogo.</p>
+      <h2 class="section-title">Las marcas más <em>grandes</em></h2>
+      <p class="section-lead">Cada casa con su propio apartado. Desliza para ver sus perfumes o entra a la marca completa.</p>
     </div>
+
+    <div class="brand-sections" id="brandSections"></div>
 
     <div class="brand-strip" id="brandStrip"></div>
 
