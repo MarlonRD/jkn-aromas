@@ -19,6 +19,10 @@ ALIASES = {
     "Hermes": "Hermès",
     "Hermés": "Hermès",
     "Jesus Del Pozo": "Jesús Del Pozo",
+    "LO": "L’Orientale",
+    "BondNo.9": "Bond No.9",
+    "PacoRabanne": "Paco Rabanne",
+    "Stephane Humber Lucas": "Stephane Humbert Lucas",
 }
 
 

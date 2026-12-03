@@ -17,7 +17,6 @@
   "Bentley",
   "Bharara",
   "Bond No.9",
-  "BondNo.9",
   "Burberry",
   "Bvlgari",
   "Byredo",
@@ -68,8 +67,8 @@
   "Le Labo",
   "Les Bains Guerbois",
   "Liz Claiborne",
-  "LO",
   "Lorenzo Pazzaglia",
+  "L’Orientale",
   "M.Micallef",
   "Macarena",
   "Maison Alhambra",
@@ -90,7 +89,6 @@
   "Orientica",
   "Orto Parisi",
   "Paco Rabanne",
-  "PacoRabanne",
   "Parfums De Marly",
   "Paris Corner",
   "Perry Ellis",
@@ -104,7 +102,6 @@
   "Rosendo Mateu",
   "Salvatore Ferragamo",
   "Sospiro",
-  "Stephane Humber Lucas",
   "Stephane Humbert Lucas",
   "Swiss Arabian",
   "Tauer Perfumes",
@@ -1677,7 +1674,7 @@
    "img": "assets/perfumes/bond-no-9-wall-street-100ml-3-4oz.webp"
   },
   {
-   "brand": "BondNo.9",
+   "brand": "Bond No.9",
    "name": "TriBeCa",
    "page": 40,
    "size": "100ML (3.4oz)",
@@ -5992,7 +5989,7 @@
    "img": "assets/perfumes/liz-claiborne-curve-crush-125ml-4-2oz.webp"
   },
   {
-   "brand": "LO",
+   "brand": "L’Orientale",
    "name": "Clint",
    "page": 153,
    "size": "100ML (3.4oz)",
@@ -6005,7 +6002,7 @@
    "img": "assets/perfumes/lo-clint-100ml-3-4oz.webp"
   },
   {
-   "brand": "LO",
+   "brand": "L’Orientale",
    "name": "Night De Paris Black",
    "page": 153,
    "size": "100ML (3.4oz)",
@@ -6018,7 +6015,7 @@
    "img": "assets/perfumes/lo-night-de-paris-black-100ml-3-4oz.webp"
   },
   {
-   "brand": "LO",
+   "brand": "L’Orientale",
    "name": "Night de Paris Blue",
    "page": 153,
    "size": "100ML (3.4oz)",
@@ -6031,7 +6028,7 @@
    "img": "assets/perfumes/lo-night-de-paris-blue-100ml-3-4oz.webp"
   },
   {
-   "brand": "LO",
+   "brand": "L’Orientale",
    "name": "Night De Paris Fiori",
    "page": 154,
    "size": "100ML (3.4oz)",
@@ -6044,7 +6041,7 @@
    "img": "assets/perfumes/lo-night-de-paris-fiori-100ml-3-4oz.webp"
   },
   {
-   "brand": "LO",
+   "brand": "L’Orientale",
    "name": "Night de Paris Intenso",
    "page": 154,
    "size": "100ML (3.4oz)",
@@ -6057,7 +6054,7 @@
    "img": "assets/perfumes/lo-night-de-paris-intenso-100ml-3-4oz.webp"
   },
   {
-   "brand": "LO",
+   "brand": "L’Orientale",
    "name": "Night de Paris Ocean",
    "page": 154,
    "size": "100ML (3.4oz)",
@@ -7757,7 +7754,7 @@
    "img": "assets/perfumes/paco-rabanne-xs-100ml-3-4oz.webp"
   },
   {
-   "brand": "PacoRabanne",
+   "brand": "Paco Rabanne",
    "name": "Phantom",
    "page": 194,
    "size": "50ML (1.7oz)",
@@ -8608,7 +8605,7 @@
    "img": "assets/perfumes/sospiro-vibrato-100ml-3-4oz.webp"
   },
   {
-   "brand": "Stephane Humber Lucas",
+   "brand": "Stephane Humbert Lucas",
    "name": "God Of Fire",
    "page": 218,
    "size": "50ML (1.7oz)",
