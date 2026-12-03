@@ -703,6 +703,14 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5h10"/></svg>' +
       "<span>Copiar mensaje de consulta</span></button>");
 
+    if (CONFIG.whatsapp) {
+      var digits = CONFIG.whatsapp.replace(/\D/g, "");
+      var pretty = "+" + digits.charAt(0) + " (" + digits.substr(1, 3) + ") " +
+        digits.substr(4, 3) + "-" + digits.substr(7, 4);
+      actions.push('<p class="contact__phone">WhatsApp <a href="https://wa.me/' + digits +
+        '" target="_blank" rel="noopener">' + pretty + "</a></p>");
+    }
+
     host.innerHTML = actions.join("");
     var copyBtn = $("#copyConsult");
     if (copyBtn) {

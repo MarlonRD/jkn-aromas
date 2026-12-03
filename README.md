@@ -20,10 +20,13 @@ pero con el servidor es más parecido a la web real.)
 
 ## 2. Publicarla para todo el mundo
 
-Hay dos caminos gratuitos. Los pasos exactos están en **[DEPLOY.md](DEPLOY.md)**:
+El proyecto ya está listo como repositorio git. Lo más rápido:
 
-- **Cloudflare Pages** (recomendado: CDN rápido, HTTPS y dominio gratis).
-- **GitHub Pages** (si ya usas GitHub).
+**Clic derecho en `publicar.ps1` → “Ejecutar con PowerShell”.** Crea el
+repositorio en GitHub, sube la web, activa GitHub Pages y ajusta los enlaces.
+
+También puedes hacerlo sin comandos con **GitHub Desktop**. Los pasos exactos
+están en **[DEPLOY.md](DEPLOY.md)**, junto con la alternativa de Cloudflare Pages.
 
 ## 3. Qué hay en cada carpeta
 
@@ -45,16 +48,15 @@ Abre `assets/js/app.js` y edita el bloque del inicio:
 
 ```js
 var CONFIG = {
-  whatsapp: "18095551234",   // número internacional, sin + ni espacios
+  whatsapp: "18294200574",   // número internacional, sin + ni espacios
   instagram: "https://instagram.com/tu_usuario",
   tiktok: "",
   email: "ventas@tudominio.com"
 };
 ```
 
-Mientras `whatsapp` esté vacío, los botones de consulta **copian el mensaje** al
-portapapeles (funciona igual en el móvil). En cuanto pongas el número, todos los
-botones abren el chat de WhatsApp con el perfume ya escrito.
+Ahora mismo está el **+1 829-420-0574**. Los botones de consulta abren WhatsApp
+con el perfume ya escrito (marca, presentación y precio).
 
 ## 5. Actualizar el catálogo (precios, perfumes nuevos, fotos)
 
