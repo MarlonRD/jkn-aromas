@@ -52,6 +52,32 @@ svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;st
 
 ::selection{background:rgba(212,175,55,.28);color:#fff}
 
+/* ---- Sin estela azul ni selección al tocar/deslizar en el celular ---- */
+html{-webkit-tap-highlight-color:transparent}
+
+.card,
+.brand-card,
+.brand-chip,
+.brand-section__link,
+.chip,
+.pager__num,
+.pager__step,
+.suggest__item,
+.nav a,
+.burger,
+.brand,
+.btn,
+.rail,
+.hero__scroll,
+.to-top,
+.step{ -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+
+.card *,
+.rail *{ -webkit-user-select:none; user-select:none; }
+
+input,
+textarea{ -webkit-user-select:text; user-select:text; -webkit-tap-highlight-color:transparent }
+
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-track{background:#080807}
 ::-webkit-scrollbar-thumb{background:linear-gradient(#8a6a20,#d4af37);border-radius:20px;border:2px solid #080807}
@@ -884,6 +910,7 @@ svg{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.6;st
 .rail{
   display:flex;gap:.8rem;overflow-x:auto;padding-bottom:.7rem;
   scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;
+  touch-action:pan-x;-webkit-overflow-scrolling:touch;
 }
 .rail::-webkit-scrollbar{display:none}
 .rail .card{flex:0 0 196px;scroll-snap-align:start}
