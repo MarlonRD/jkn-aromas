@@ -10,61 +10,85 @@
   :root{
     --bg:#060605;--panel:#0f0e0c;--line:rgba(212,175,55,.20);--gold:#d4af37;
     --gold-2:#f4e2ab;--cream:#f6f2e8;--muted:#a49a86;--muted-2:#7b7365;
-    --serif:"Georgia",serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+    --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:15px;line-height:1.5}
   a{color:var(--gold-2)}
   header{
     display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
-    padding:1rem 1.2rem;border-bottom:1px solid var(--line);background:rgba(10,9,8,.9);
-    position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);
+    padding:.9rem 1.2rem;border-bottom:1px solid var(--line);background:rgba(10,9,8,.92);
+    position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
   }
-  header img{width:40px;height:40px;border-radius:50%;border:1px solid rgba(212,175,55,.4)}
   .brand{display:flex;align-items:center;gap:.7rem}
-  .brand strong{font-family:var(--serif);font-size:1.15rem;color:var(--gold-2)}
-  .brand span{display:block;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted-2)}
-  main{max-width:1200px;margin:0 auto;padding:1.4rem 1.2rem 4rem}
-  h1{font-family:var(--serif);font-weight:400;font-size:1.9rem;margin:.2rem 0 1rem}
-  .card{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:1.2rem}
-  label{display:block;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin-bottom:.35rem}
-  input,button,select{font:inherit}
-  input[type=email],input[type=password],input[type=text],input[type=number],input[type=search]{
-    width:100%;padding:.7rem .9rem;border-radius:10px;background:#0a0908;color:var(--cream);
+  .brand img{width:40px;height:40px;border-radius:50%;border:1px solid rgba(212,175,55,.4)}
+  .brand strong{font-family:var(--serif);font-size:1.15rem;color:var(--gold-2);display:block}
+  .brand span{font-size:.6rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted-2)}
+  main{max-width:1180px;margin:0 auto;padding:1.3rem 1.1rem 4rem}
+  h1{font-family:var(--serif);font-weight:400;font-size:1.8rem;margin:.2rem 0 1rem}
+  h2{font-family:var(--serif);font-weight:400;font-size:1.4rem;margin:0 0 1rem;color:var(--gold-2)}
+  .card{background:var(--panel);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:1.1rem}
+  label{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:.3rem}
+  input,button{font:inherit}
+  input[type=email],input[type=password],input[type=text],input[type=number],input[type=search],input[type=file]{
+    width:100%;padding:.65rem .85rem;border-radius:10px;background:#0a0908;color:var(--cream);
     border:1px solid rgba(255,255,255,.1);
   }
   input:focus{outline:none;border-color:rgba(212,175,55,.6)}
   button{
-    padding:.7rem 1.1rem;border-radius:10px;border:1px solid rgba(212,175,55,.45);
-    background:rgba(212,175,55,.12);color:var(--gold-2);cursor:pointer;transition:.2s;
+    padding:.62rem 1rem;border-radius:10px;border:1px solid rgba(212,175,55,.45);
+    background:rgba(212,175,55,.1);color:var(--gold-2);cursor:pointer;transition:.2s;white-space:nowrap;
   }
-  button:hover{background:rgba(212,175,55,.22)}
+  button:hover{background:rgba(212,175,55,.2)}
   button.primary{background:linear-gradient(135deg,#8a6a20,#e8cf8a,#c9a227);color:#100d05;border:0;font-weight:600}
+  button.danger{border-color:rgba(200,90,80,.5);color:#e9b3ad}
+  button.danger:hover{background:rgba(200,90,80,.16)}
   button:disabled{opacity:.45;cursor:not-allowed}
-  .row{display:flex;gap:.8rem;align-items:flex-end;flex-wrap:wrap}
-  .row > div{flex:1 1 220px}
   #loginView{max-width:420px;margin:3rem auto}
-  .msg{margin-top:1rem;padding:.7rem .9rem;border-radius:10px;font-size:.85rem;display:none}
+  .msg{margin-top:.9rem;padding:.7rem .9rem;border-radius:10px;font-size:.85rem;display:none}
   .msg.ok{display:block;background:rgba(70,160,90,.14);border:1px solid rgba(70,160,90,.4);color:#bfe6c6}
   .msg.err{display:block;background:rgba(180,70,60,.14);border:1px solid rgba(180,70,60,.45);color:#f0c3bd}
-  .toolbar{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin:1.2rem 0 .8rem}
-  .toolbar input[type=search]{flex:1 1 260px}
+  .toolbar{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;margin:0 0 .9rem}
+  .toolbar input[type=search]{flex:1 1 240px;width:auto}
   .count{color:var(--muted-2);font-size:.8rem}
-  .tablewrap{overflow:auto;border:1px solid rgba(255,255,255,.06);border-radius:14px}
-  table{width:100%;border-collapse:collapse;min-width:760px}
-  th,td{padding:.6rem .8rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
-  th{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);background:#0b0a09;position:sticky;top:0;z-index:2}
-  tbody tr:hover{background:rgba(212,175,55,.04)}
-  td img{width:42px;height:42px;object-fit:contain;background:#f6f0e3;border-radius:8px}
-  .name{font-family:var(--serif);font-size:1rem}
-  .brand{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
-  td input[type=number]{width:110px;padding:.45rem .6rem}
-  .saved{color:#9fdcae;font-size:.75rem;margin-left:.5rem}
-  .dirty{color:#e8cf8a;font-size:.75rem;margin-left:.5rem}
+  .tablewrap{overflow:auto;border:1px solid rgba(255,255,255,.06);border-radius:14px;background:var(--panel)}
+  table{width:100%;border-collapse:collapse;min-width:820px}
+  th,td{padding:.55rem .7rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+  th{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);background:#0b0a09;position:sticky;top:0;z-index:2}
+  tbody tr:hover{background:rgba(212,175,55,.045)}
+  td img{width:46px;height:46px;object-fit:contain;background:#f6f0e3;border-radius:8px}
+  .nobg{background:transparent!important;border:1px dashed rgba(255,255,255,.14);display:grid;place-items:center;color:var(--muted-2);font-size:.6rem}
+  .b{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+  .n{font-family:var(--serif);font-size:1rem}
+  .price{font-family:var(--serif);color:var(--gold-2);white-space:nowrap}
+  .badge{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.15rem .4rem;border-radius:4px;border:1px solid rgba(255,255,255,.12);color:var(--muted)}
+  .badge.on{border-color:rgba(90,180,110,.5);color:#a9e0b6}
+  .badge.off{border-color:rgba(200,90,80,.4);color:#e0a9a2}
   .empty{padding:2rem;text-align:center;color:var(--muted-2)}
-  .hint{color:var(--muted-2);font-size:.78rem;margin-top:.6rem}
-  .switch{display:inline-flex;align-items:center;gap:.45rem;font-size:.8rem;color:var(--muted)}
-  @media (max-width:640px){h1{font-size:1.5rem} main{padding:1rem .8rem 3rem}}
+  .hint{color:var(--muted-2);font-size:.78rem;margin-top:.7rem}
+
+  /* editor */
+  .sheet{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:1rem;background:rgba(3,3,3,.8);backdrop-filter:blur(8px)}
+  .sheet[hidden]{display:none}
+  .sheet__panel{
+    width:min(760px,100%);max-height:92vh;overflow:auto;background:#0d0c0a;border:1px solid rgba(212,175,55,.3);
+    border-radius:20px;padding:1.4rem;box-shadow:0 40px 80px -30px #000;
+  }
+  .grid2{display:grid;grid-template-columns:220px 1fr;gap:1.2rem;align-items:start}
+  .photo-box{
+    border:1px dashed rgba(255,255,255,.16);border-radius:14px;padding:.7rem;text-align:center;
+    background:radial-gradient(circle at 50% 40%,#f6f0e3,#d8caa9);
+  }
+  .photo-box img{width:100%;height:170px;object-fit:contain;filter:drop-shadow(0 10px 14px rgba(70,56,26,.3))}
+  .photo-box input[type=file]{margin-top:.6rem;background:#0a0908;font-size:.7rem}
+  .fields{display:grid;gap:.75rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+  .actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.2rem;flex-wrap:wrap}
+  @media (max-width:720px){
+    .grid2{grid-template-columns:1fr}
+    .two{grid-template-columns:1fr}
+    h1{font-size:1.5rem}
+  }
 </style>
 </head>
 <body>
@@ -77,7 +101,7 @@
       <span>Administración</span>
     </div>
   </div>
-  <div id="session" style="display:none">
+  <div id="session" style="display:none;align-items:center;gap:.7rem">
     <span class="count" id="whoami"></span>
     <button type="button" id="logout">Salir</button>
   </div>
@@ -86,11 +110,11 @@
 <main>
 
   <!-- login -->
-  <section id="loginView">
+  <section id="loginView" hidden>
     <h1>Entrar al panel</h1>
     <div class="card">
       <div style="margin-bottom:.9rem">
-        <label for="email">Correo</label>
+        <label for="email">Correo del administrador</label>
         <input id="email" type="email" autocomplete="username" placeholder="tucorreo@gmail.com">
       </div>
       <div style="margin-bottom:1rem">
@@ -99,49 +123,102 @@
       </div>
       <button class="primary" id="loginBtn" style="width:100%">Entrar</button>
       <div class="msg" id="loginMsg"></div>
-      <p class="hint">El usuario se crea en Supabase → Authentication → Users.</p>
+      <p class="hint">Solo la cuenta autorizada puede publicar perfumes.</p>
     </div>
   </section>
 
   <!-- panel -->
-  <section id="adminView" style="display:none">
-    <h1>Perfumes</h1>
-    <div class="card" style="padding:1rem">
-      <div class="toolbar">
-        <input id="q" type="search" placeholder="Buscar por nombre o marca…" autocomplete="off">
-        <label class="switch"><input type="checkbox" id="onlyActive"> solo activos</label>
-        <span class="count" id="count"></span>
-      </div>
-      <div class="tablewrap">
-        <table>
-          <thead>
-            <tr>
-              <th></th>
-              <th>Perfume</th>
-              <th>Presentación</th>
-              <th>Precio RD$</th>
-              <th>Stock</th>
-              <th>Activo</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-      <p class="hint">Cambia el precio o el stock y pulsa <strong>Guardar</strong>. La web pública se actualiza al instante.</p>
-      <div class="msg" id="saveMsg"></div>
+  <section id="adminView" hidden>
+    <div class="toolbar">
+      <button class="primary" id="newBtn">+ Publicar perfume</button>
+      <input id="q" type="search" placeholder="Buscar por nombre o marca…" autocomplete="off">
+      <label style="display:inline-flex;align-items:center;gap:.4rem;margin:0;text-transform:none;letter-spacing:0">
+        <input type="checkbox" id="onlyActive" style="width:auto"> solo visibles
+      </label>
+      <span class="count" id="count"></span>
     </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>Perfume</th>
+            <th>Presentación</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="hint">Los cambios se publican al instante en el catálogo.</p>
+    <div class="msg" id="saveMsg"></div>
   </section>
 
-  <section id="configView" style="display:none">
+  <!-- sin configurar -->
+  <section id="configView" hidden>
     <h1>Falta conectar la base de datos</h1>
     <div class="card">
-      <p>Edita <code>assets/js/supabase-config.js</code> y coloca la URL y la clave <em>anon</em> de tu proyecto de Supabase.</p>
+      <p>Edita <code>assets/js/supabase-config.js</code> y coloca la URL, la clave <em>anon</em> y el correo del administrador.</p>
       <p class="hint"><a href="supabase/LEEME.md">Ver instrucciones</a></p>
     </div>
   </section>
 
 </main>
+
+<!-- editor de perfume -->
+<div class="sheet" id="editor" hidden>
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <h2 id="editorTitle">Publicar perfume</h2>
+    <div class="grid2">
+      <div>
+        <label>Foto del perfume</label>
+        <div class="photo-box">
+          <img id="fPreview" alt="">
+          <input type="file" id="fPhoto" accept="image/*">
+        </div>
+        <p class="hint" style="font-size:.68rem">JPG o PNG. Se optimiza sola a 1080 px.</p>
+      </div>
+      <div class="fields">
+        <div class="two">
+          <div>
+            <label for="fBrand">Marca</label>
+            <input id="fBrand" type="text" placeholder="Afnan">
+          </div>
+          <div>
+            <label for="fSize">Presentación</label>
+            <input id="fSize" type="text" placeholder="100ML (3.4oz)">
+          </div>
+        </div>
+        <div>
+          <label for="fName">Nombre del perfume</label>
+          <input id="fName" type="text" placeholder="9PM">
+        </div>
+        <div class="two">
+          <div>
+            <label for="fPrice">Precio (RD$)</label>
+            <input id="fPrice" type="number" min="0" step="50" placeholder="2900">
+          </div>
+          <div>
+            <label for="fStock">Stock</label>
+            <input id="fStock" type="number" min="0" step="1" value="1">
+          </div>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:.45rem;text-transform:none;letter-spacing:0;margin:0">
+          <input type="checkbox" id="fActive" checked style="width:auto"> Visible en el catálogo
+        </label>
+        <div class="msg" id="editorMsg"></div>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" id="cancelBtn">Cancelar</button>
+      <button type="button" class="primary" id="saveBtn">Publicar</button>
+    </div>
+  </div>
+</div>
 
 <script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/admin.js"></script>

@@ -35,30 +35,61 @@ drop trigger if exists perfumes_touch on public.perfumes;
 create trigger perfumes_touch before update on public.perfumes
   for each row execute function public.touch_updated_at();
 
--- 3. Seguridad (RLS): todos leen lo activo, solo el admin escribe
+-- 3. Seguridad (RLS): todos leen lo activo, SOLO el admin escribe
 alter table public.perfumes enable row level security;
 
 drop policy if exists "lectura publica" on public.perfumes;
 create policy "lectura publica" on public.perfumes
   for select using (active = true);
 
+-- Correo autorizado a administrar (cámbialo si usas otro):
+--   sorianomarlonemilio64@gmail.com
 drop policy if exists "admin lee todo" on public.perfumes;
 create policy "admin lee todo" on public.perfumes
-  for select to authenticated using (true);
+  for select to authenticated
+  using ((auth.jwt() ->> 'email') = 'sorianomarlonemilio64@gmail.com');
 
 drop policy if exists "admin escribe" on public.perfumes;
 create policy "admin escribe" on public.perfumes
-  for insert to authenticated with check (true);
+  for insert to authenticated
+  with check ((auth.jwt() ->> 'email') = 'sorianomarlonemilio64@gmail.com');
 
 drop policy if exists "admin actualiza" on public.perfumes;
 create policy "admin actualiza" on public.perfumes
-  for update to authenticated using (true) with check (true);
+  for update to authenticated
+  using ((auth.jwt() ->> 'email') = 'sorianomarlonemilio64@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'sorianomarlonemilio64@gmail.com');
 
 drop policy if exists "admin borra" on public.perfumes;
 create policy "admin borra" on public.perfumes
-  for delete to authenticated using (true);
+  for delete to authenticated
+  using ((auth.jwt() ->> 'email') = 'sorianomarlonemilio64@gmail.com');
 
--- 4. Los 735 perfumes del catálogo
+-- 4. Almacén de fotos (Storage)
+insert into storage.buckets (id, name, public)
+values ('perfumes', 'perfumes', true)
+on conflict (id) do nothing;
+
+drop policy if exists "fotos lectura publica" on storage.objects;
+create policy "fotos lectura publica" on storage.objects
+  for select using (bucket_id = 'perfumes');
+
+drop policy if exists "fotos admin sube" on storage.objects;
+create policy "fotos admin sube" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'perfumes' and (auth.jwt() ->> 'email') = 'sorianomarlonemilio64@gmail.com');
+
+drop policy if exists "fotos admin cambia" on storage.objects;
+create policy "fotos admin cambia" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'perfumes' and (auth.jwt() ->> 'email') = 'sorianomarlonemilio64@gmail.com');
+
+drop policy if exists "fotos admin borra" on storage.objects;
+create policy "fotos admin borra" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'perfumes' and (auth.jwt() ->> 'email') = 'sorianomarlonemilio64@gmail.com');
+
+-- 5. Los 735 perfumes del catálogo
 insert into public.perfumes (id, brand, name, size, ml, price, img, tags, is_set, active, stock)
 values
   ('adidas-get-ready-100ml-3-4oz', 'Adidas', 'Get Ready', '100ML (3.4oz)', 100, 1950, 'assets/perfumes/adidas-get-ready-100ml-3-4oz.webp', '{}', false, true, 1),
@@ -797,5 +828,5 @@ values
   ('yves-saint-laurent-y-elixir-60ml-2-0oz', 'Yves Saint Laurent', 'Y Elixir', '60ML (2.0oz)', 60, 7650, '', '{}', false, true, 1),
   ('yves-saint-laurent-y-le-parfum-100ml-3-4oz', 'Yves Saint Laurent', 'Y Le Parfum', '100ML (3.4oz)', 100, 7600, 'assets/perfumes/yves-saint-laurent-y-le-parfum-100ml-3-4oz.webp', '{}', false, true, 1);
 
--- 5. Comprobación
+-- 6. Comprobación
 select count(*) as perfumes_cargados from public.perfumes;
