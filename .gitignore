@@ -1,0 +1,9 @@
+﻿_test/
+_work/
+node_modules/
+.pnpm-store/
+capturas/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
