@@ -82,46 +82,36 @@
   /* ---------------- header / nav ---------------- */
   var topbar = $("#topbar");
   var toTop = $("#toTop");
-  var toolbar = $("#toolbar");
+  var floatSearch = $("#floatSearch");
 
-  /* La barra flotante se oculta al bajar y reaparece 4 s al subir */
+  /* La cabecera y el buscador flotante se ocultan al bajar y vuelven al subir */
   var ultimaY = window.scrollY;
-  var ocultarTimer = null;
+  var pendiente = false;
 
-  function mostrarBarra() {
-    topbar.classList.remove("is-hidden");
-    if (toolbar) toolbar.classList.remove("is-hidden");
-  }
-  function ocultarBarra() {
-    if (window.scrollY < 120) return;
-    topbar.classList.add("is-hidden");
-    if (toolbar) toolbar.classList.add("is-hidden");
-  }
-
-  var onScroll = function () {
+  function manejarScroll() {
     var y = window.scrollY;
     var delta = y - ultimaY;
-    ultimaY = y;
 
-    topbar.classList.toggle("is-stuck", y > 40);
+    if (topbar) topbar.classList.toggle("is-stuck", y > 40);
     if (toTop) toTop.classList.toggle("is-on", y > 700);
 
-    if (y < 120) {
-      clearTimeout(ocultarTimer);
-      mostrarBarra();
-      return;
+    // umbral pequeño para que no "salte" con cualquier movimiento
+    if (Math.abs(delta) > 6) {
+      ultimaY = y;
+      var ocultar = y > 220 && delta > 0;
+      if (floatSearch) floatSearch.classList.toggle("is-hidden", ocultar);
+      if (topbar) topbar.classList.toggle("is-hidden", y > 320 && delta > 0);
     }
-    if (delta > 6) {
-      clearTimeout(ocultarTimer);
-      ocultarBarra();
-    } else if (delta < -6) {
-      mostrarBarra();
-      clearTimeout(ocultarTimer);
-      ocultarTimer = setTimeout(ocultarBarra, 4000);
-    }
-  };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+    pendiente = false;
+  }
+
+  window.addEventListener("scroll", function () {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(manejarScroll);
+  }, { passive: true });
+  manejarScroll();
+
   if (toTop) {
     toTop.addEventListener("click", function () {
       window.scrollTo({ top: 0, behavior: "smooth" });
