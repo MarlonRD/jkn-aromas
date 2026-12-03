@@ -18,25 +18,37 @@
   var topbar = $("#topbar");
   var toTop = $("#toTop");
   var ultimaY = window.scrollY;
-  var ocultarTimer = null;
+  var pendiente = false;
+  var recorridoBajando = 0;
 
-  function mostrar() { if (topbar) topbar.classList.remove("is-hidden"); }
-  function ocultar() { if (topbar && window.scrollY > 120) topbar.classList.add("is-hidden"); }
-
-  window.addEventListener("scroll", function () {
+  function manejarScroll() {
     var y = window.scrollY;
     var delta = y - ultimaY;
     ultimaY = y;
+
     if (topbar) topbar.classList.toggle("is-stuck", y > 40);
     if (toTop) toTop.classList.toggle("is-on", y > 700);
-    if (y < 120) { clearTimeout(ocultarTimer); mostrar(); return; }
-    if (delta > 6) { clearTimeout(ocultarTimer); ocultar(); }
-    else if (delta < -6) {
-      mostrar();
-      clearTimeout(ocultarTimer);
-      ocultarTimer = setTimeout(ocultar, 4000);
+
+    if (delta > 0) recorridoBajando = delta < 300 ? recorridoBajando + delta : 0;
+    else if (delta < 0) recorridoBajando = 0;
+
+    if (topbar) {
+      if (recorridoBajando > 170 && y > 520) {
+        topbar.classList.add("is-hidden");
+        recorridoBajando = 0;
+      } else if (delta < 0) {
+        topbar.classList.remove("is-hidden");
+      }
     }
+    pendiente = false;
+  }
+
+  window.addEventListener("scroll", function () {
+    if (pendiente) return;
+    pendiente = true;
+    requestAnimationFrame(manejarScroll);
   }, { passive: true });
+  manejarScroll();
 
   if (toTop) {
     toTop.addEventListener("click", function () {

@@ -87,21 +87,42 @@
   /* La cabecera y el buscador flotante se ocultan al bajar y vuelven al subir */
   var ultimaY = window.scrollY;
   var pendiente = false;
+  var recorridoBajando = 0;
+
+  var BAJAR_PARA_OCULTAR = 170;   // px seguidos bajando antes de esconderse
+  var MINIMO_SCROLL = 420;        // no se esconde al principio de la página
 
   function manejarScroll() {
     var y = window.scrollY;
     var delta = y - ultimaY;
+    ultimaY = y;
 
     if (topbar) topbar.classList.toggle("is-stuck", y > 40);
     if (toTop) toTop.classList.toggle("is-on", y > 700);
 
-    // umbral pequeño para que no "salte" con cualquier movimiento
-    if (Math.abs(delta) > 6) {
-      ultimaY = y;
-      var ocultar = y > 220 && delta > 0;
-      if (floatSearch) floatSearch.classList.toggle("is-hidden", ocultar);
-      if (topbar) topbar.classList.toggle("is-hidden", y > 320 && delta > 0);
+    if (delta > 0) {
+      // un salto grande (enlace, tecla Inicio/Fin) no cuenta como "bajar leyendo"
+      if (delta < 300) recorridoBajando += delta;
+      else recorridoBajando = 0;
+    } else if (delta < 0) {
+      recorridoBajando = 0;
     }
+
+    var ocultar = false;
+    if (recorridoBajando > BAJAR_PARA_OCULTAR && y > MINIMO_SCROLL) {
+      ocultar = true;
+      recorridoBajando = 0;
+    }
+
+    if (floatSearch) {
+      if (ocultar) floatSearch.classList.add("is-hidden");
+      else if (delta < 0) floatSearch.classList.remove("is-hidden");
+    }
+    if (topbar) {
+      if (ocultar && y > 520) topbar.classList.add("is-hidden");
+      else if (delta < 0) topbar.classList.remove("is-hidden");
+    }
+
     pendiente = false;
   }
 
