@@ -8,7 +8,7 @@
      Datos de contacto: cámbialos aquí y se actualizan los botones.
      whatsapp en formato internacional sin espacios (+1 809 000 0000 -> "18090000000")
      --------------------------------------------------------- */
-  var CONFIG = {
+  var CONFIG = window.JKN_CONFIG || {
     whatsapp: "18294200574",
     instagram: "",
     tiktok: "",
@@ -18,13 +18,17 @@
   var DATA = window.JKN_DATA || { items: [], brands: [] };
   var ITEMS = DATA.items;
 
-  var PAGE_SIZE = 32;
+  var PAGE = document.body.getAttribute("data-page") || "catalogo";
+  var BRAND_PAGE = document.body.getAttribute("data-brand") || "";
+  var PAGE_SIZE = 50;
+
   var state = {
     q: "",
-    brand: "",
+    brand: BRAND_PAGE,
     price: "all",
     sort: "brand",
-    shown: PAGE_SIZE,
+    page: 1,
+    pages: 1,
     list: ITEMS
   };
 
@@ -71,41 +75,80 @@
   /* ---------------- loader ---------------- */
   window.addEventListener("load", function () {
     var loader = $("#loader");
+    if (!loader) return;
     setTimeout(function () { loader.classList.add("is-done"); }, 420);
   });
 
   /* ---------------- header / nav ---------------- */
   var topbar = $("#topbar");
   var toTop = $("#toTop");
+  var toolbar = $("#toolbar");
+
+  /* La barra flotante se oculta al bajar y reaparece 4 s al subir */
+  var ultimaY = window.scrollY;
+  var ocultarTimer = null;
+
+  function mostrarBarra() {
+    topbar.classList.remove("is-hidden");
+    if (toolbar) toolbar.classList.remove("is-hidden");
+  }
+  function ocultarBarra() {
+    if (window.scrollY < 120) return;
+    topbar.classList.add("is-hidden");
+    if (toolbar) toolbar.classList.add("is-hidden");
+  }
+
   var onScroll = function () {
     var y = window.scrollY;
+    var delta = y - ultimaY;
+    ultimaY = y;
+
     topbar.classList.toggle("is-stuck", y > 40);
-    toTop.classList.toggle("is-on", y > 700);
+    if (toTop) toTop.classList.toggle("is-on", y > 700);
+
+    if (y < 120) {
+      clearTimeout(ocultarTimer);
+      mostrarBarra();
+      return;
+    }
+    if (delta > 6) {
+      clearTimeout(ocultarTimer);
+      ocultarBarra();
+    } else if (delta < -6) {
+      mostrarBarra();
+      clearTimeout(ocultarTimer);
+      ocultarTimer = setTimeout(ocultarBarra, 4000);
+    }
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-  toTop.addEventListener("click", function () {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  if (toTop) {
+    toTop.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
 
   var burger = $("#burger");
   var nav = $("#nav");
   function closeNav() {
+    if (!nav) return;
     nav.classList.remove("is-open");
     burger.setAttribute("aria-expanded", "false");
     burger.setAttribute("aria-label", "Abrir menú");
   }
-  burger.addEventListener("click", function () {
-    var open = nav.classList.toggle("is-open");
-    burger.setAttribute("aria-expanded", String(open));
-    burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
-  });
-  $$(".nav a").forEach(function (link) {
-    link.addEventListener("click", closeNav);
-  });
-  window.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") closeNav();
-  });
+  if (burger && nav) {
+    burger.addEventListener("click", function () {
+      var open = nav.classList.toggle("is-open");
+      burger.setAttribute("aria-expanded", String(open));
+      burger.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    });
+    $$(".nav a").forEach(function (link) {
+      link.addEventListener("click", closeNav);
+    });
+    window.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeNav();
+    });
+  }
 
   var prefersReducedMotion = function () {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -207,47 +250,99 @@
   var grid = $("#grid");
   var results = $("#results");
   var empty = $("#empty");
-  var moreWrap = $("#moreWrap");
-  var moreBtn = $("#more");
+  var pager = $("#pager");
 
   function render(reset) {
     var filtered = ITEMS.filter(function (item) {
       return priceMatch(item) && searchMatch(item) && (!state.brand || item.brand === state.brand);
     });
     state.list = sortList(filtered);
-    if (reset) state.shown = PAGE_SIZE;
+    state.pages = Math.max(1, Math.ceil(state.list.length / PAGE_SIZE));
+    if (reset) state.page = 1;
+    if (state.page > state.pages) state.page = state.pages;
 
-    var slice = state.list.slice(0, state.shown);
+    var start = (state.page - 1) * PAGE_SIZE;
+    var slice = state.list.slice(start, start + PAGE_SIZE);
     grid.innerHTML = slice.map(cardHTML).join("");
 
     empty.hidden = state.list.length > 0;
-    moreWrap.hidden = state.shown >= state.list.length;
     results.innerHTML = state.list.length
       ? "<b>" + state.list.length.toLocaleString("es-DO") + "</b> " +
         (state.list.length === 1 ? "perfume" : "perfumes") +
         (state.brand ? " de " + esc(state.brand) : "")
       : "Sin coincidencias";
+
+    renderPager();
   }
 
-  function loadMore() {
-    state.shown = Math.min(state.shown + PAGE_SIZE, state.list.length);
-    var start = grid.children.length;
-    var slice = state.list.slice(start, state.shown);
-    var frag = document.createElement("div");
-    frag.innerHTML = slice.map(cardHTML).join("");
-    while (frag.firstElementChild) grid.appendChild(frag.firstElementChild);
-    moreWrap.hidden = state.shown >= state.list.length;
-  }
+  /* paginación: 50 perfumes por página */
+  function renderPager() {
+    if (!pager) return;
+    if (state.pages <= 1) {
+      pager.innerHTML = "";
+      pager.hidden = true;
+      return;
+    }
+    pager.hidden = false;
 
-  moreBtn.addEventListener("click", loadMore);
+    var total = state.pages;
+    var actual = state.page;
+    var numeros = [];
+    numeros.push(1);
+    for (var i = actual - 1; i <= actual + 1; i++) {
+      if (i > 1 && i < total) numeros.push(i);
+    }
+    if (total > 1) numeros.push(total);
+    numeros = numeros.filter(function (value, index, array) {
+      return array.indexOf(value) === index;
+    }).sort(function (a, b) { return a - b; });
 
-  /* carga automática al llegar al final */
-  var moreObserver = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting && !moreWrap.hidden) loadMore();
+    var partes = [];
+    partes.push('<button type="button" class="pager__step" data-page="' + (actual - 1) + '"' +
+      (actual === 1 ? " disabled" : "") + ' aria-label="Página anterior">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> Anterior</button>');
+
+    var anterior = 0;
+    numeros.forEach(function (numero) {
+      if (anterior && numero - anterior > 1) {
+        partes.push('<span class="pager__gap">…</span>');
+      }
+      partes.push('<button type="button" class="pager__num' + (numero === actual ? " is-active" : "") +
+        '" data-page="' + numero + '"' + (numero === actual ? ' aria-current="page"' : "") + ">" + numero + "</button>");
+      anterior = numero;
     });
-  }, { rootMargin: "400px" }) : null;
-  if (moreObserver) moreObserver.observe(moreWrap);
+
+    partes.push('<button type="button" class="pager__step" data-page="' + (actual + 1) + '"' +
+      (actual === total ? " disabled" : "") + ' aria-label="Página siguiente">' +
+      'Siguiente <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>');
+
+    pager.innerHTML = partes.join("") +
+      '<p class="pager__info">Página <b>' + actual + "</b> de " + total +
+      " · mostrando " + (state.list.length ? (start0(actual) + 1) : 0) + "–" +
+      Math.min(actual * PAGE_SIZE, state.list.length) + " de " + state.list.length + "</p>";
+  }
+
+  function start0(page) {
+    return (page - 1) * PAGE_SIZE;
+  }
+
+  function goToPage(page) {
+    if (!page || page < 1 || page > state.pages || page === state.page) return;
+    state.page = page;
+    render(false);
+    var target = document.getElementById("catalogo");
+    if (target) {
+      var top = target.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    }
+  }
+
+  if (pager) {
+    pager.addEventListener("click", function (event) {
+      var button = event.target.closest("[data-page]");
+      if (button && !button.disabled) goToPage(Number(button.dataset.page));
+    });
+  }
 
   /* apertura de tarjetas (clic y teclado) */
   grid.addEventListener("click", function (event) {
@@ -301,7 +396,7 @@
 
   function resetFilters() {
     state.q = "";
-    state.brand = "";
+    state.brand = BRAND_PAGE;
     state.price = "all";
     state.sort = "brand";
     qInput.value = "";
@@ -310,7 +405,7 @@
     $$("#priceChips .chip").forEach(function (c) {
       c.classList.toggle("is-active", c.dataset.price === "all");
     });
-    setBrandLabel("");
+    setBrandLabel(state.brand);
     render(true);
   }
 
@@ -388,16 +483,45 @@
   });
 
   function applyBrand(name) {
+    if (!name) {
+      window.location.href = brandBase() + "index.html#catalogo";
+      return;
+    }
+    var destino = brandUrl(name);
+    if (destino) {
+      window.location.href = destino;
+      return;
+    }
+    // si no hay página generada para esa marca, se filtra aquí mismo
     state.brand = name;
     setBrandLabel(name);
     render(true);
     scrollToCatalog();
   }
 
+  /* ------------- páginas por marca ------------- */
+  var MARCAS = window.JKN_MARCAS || {};
+
+  function brandSlug(name) {
+    if (MARCAS[name]) return MARCAS[name];
+    return normalize(name).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function brandBase() {
+    return PAGE === "marca" ? "../../" : "";
+  }
+
+  function brandUrl(name) {
+    var slug = brandSlug(name);
+    if (!slug) return "";
+    return brandBase() + "marca/" + slug + "/";
+  }
+
   function scrollToCatalog() {
     var target = $("#catalogo");
+    if (!target) return;
     var top = target.getBoundingClientRect().top + window.scrollY - 70;
-    window.scrollTo({ top: top, behavior: "smooth" });
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   }
 
   /* ---------------- marcas destacadas + nube ---------------- */
@@ -687,6 +811,7 @@
   /* ---------------- contacto ---------------- */
   (function contact() {
     var host = $("#contactActions");
+    if (!host) return;
     var actions = [];
 
     if (CONFIG.whatsapp) {

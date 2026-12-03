@@ -6,16 +6,16 @@
 <title>JKN AROMAS · Catálogo de Perfumes | Hombres &amp; Unisex</title>
 <meta name="description" content="Catálogo JKN Aromas: más de 700 fragancias para hombre y unisex con nombres, presentaciones y precios en pesos dominicanos. Explora por marca y consulta cada perfume.">
 <meta name="theme-color" content="#050505">
-<link rel="canonical" href="https://jknaromas.pages.dev/">
+<link rel="canonical" href="https://marlonrd.github.io/jkn-aromas/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_DO">
 <meta property="og:site_name" content="JKN Aromas">
-<meta property="og:url" content="https://jknaromas.pages.dev/">
+<meta property="og:url" content="https://marlonrd.github.io/jkn-aromas/">
 <meta property="og:title" content="JKN AROMAS · Catálogo de Perfumes">
 <meta property="og:description" content="Más de 700 fragancias para hombre y unisex con precios en pesos dominicanos.">
-<meta property="og:image" content="https://jknaromas.pages.dev/assets/og-image.jpg">
+<meta property="og:image" content="https://marlonrd.github.io/jkn-aromas/assets/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://jknaromas.pages.dev/assets/og-image.jpg">
+<meta name="twitter:image" content="https://marlonrd.github.io/jkn-aromas/assets/og-image.jpg">
 <link rel="icon" href="assets/favicon.png" sizes="64x64">
 <link rel="apple-touch-icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +24,7 @@
 <link rel="preload" as="image" href="assets/logo.jpg">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body>
+<body data-page="catalogo">
 
 <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
 
@@ -52,7 +52,7 @@
       <a href="#inicio" class="nav__link">Inicio</a>
       <a href="#catalogo" class="nav__link">Catálogo</a>
       <a href="#marcas" class="nav__link">Marcas</a>
-      <a href="#contacto" class="nav__link">Contacto</a>
+      <a href="contacto.html" class="nav__link">Contacto</a>
       <a href="#catalogo" class="nav__cta" data-focus-search>Buscar perfume</a>
     </nav>
 
@@ -64,7 +64,7 @@
 
 <main>
 
-  <!-- ============ HERO ============ -->
+  <!--#HERO-->
   <section class="hero" id="inicio">
     <div class="hero__glows" aria-hidden="true">
       <span class="glow glow--1"></span>
@@ -102,7 +102,7 @@
           </div>
           <div class="stat">
             <dt>Marcas</dt>
-            <dd><span data-count="119">119</span></dd>
+            <dd><span data-count="117">117</span></dd>
           </div>
           <div class="stat">
             <dt>Desde</dt>
@@ -117,12 +117,16 @@
     </a>
   </section>
 
-  <!-- ============ MARQUEE ============ -->
+  <!--/#HERO-->
+
+  <!--#MARQUEE-->
   <div class="marquee" aria-hidden="true">
     <div class="marquee__track" id="marquee"></div>
   </div>
 
-  <!-- ============ CATÁLOGO ============ -->
+  <!--/#MARQUEE-->
+
+  <!--#CATALOGO-->
   <section class="catalog" id="catalogo">
     <div class="section-head">
       <p class="eyebrow"><span class="eyebrow__line"></span>Colección completa</p>
@@ -177,10 +181,10 @@
       <button type="button" class="btn btn--gold" id="resetEmpty">Ver todo el catálogo</button>
     </div>
 
-    <div class="more" id="moreWrap" hidden>
-      <button type="button" class="btn btn--ghost" id="more">Ver más perfumes</button>
-    </div>
+    <nav class="pager" id="pager" aria-label="Páginas del catálogo"></nav>
   </section>
+
+  <!--/#CATALOGO-->
 
   <!-- ============ BENEFICIOS ============ -->
   <section class="perks" aria-label="Información del catálogo">
@@ -201,7 +205,7 @@
     </article>
   </section>
 
-  <!-- ============ MARCAS ============ -->
+  <!--#MARCAS-->
   <section class="brands" id="marcas">
     <div class="section-head">
       <p class="eyebrow"><span class="eyebrow__line"></span>Casas de perfumería</p>
@@ -219,19 +223,8 @@
     </details>
   </section>
 
-  <!-- ============ CONTACTO ============ -->
-  <section class="contact" id="contacto">
-    <div class="contact__card reveal">
-      <img class="contact__logo" src="assets/logo-nav.jpg" alt="" width="120" height="120">
-      <p class="eyebrow eyebrow--center"><span class="eyebrow__line"></span>¿Buscas algo especial?</p>
-      <h2 class="section-title">Hablemos de <em>tu próxima fragancia</em></h2>
-      <p class="section-lead">
-        Cuéntanos qué perfume tienes en mente y te confirmamos presentación, precio y disponibilidad.
-      </p>
-      <div class="contact__actions" id="contactActions"></div>
-      <p class="contact__note">Precios en pesos dominicanos (RD$). Disponibilidad sujeta a inventario.</p>
-    </div>
-  </section>
+  <!--/#MARCAS-->
+
 
 </main>
 
@@ -248,7 +241,7 @@
       <a href="#inicio">Inicio</a>
       <a href="#catalogo">Catálogo</a>
       <a href="#marcas">Marcas</a>
-      <a href="#contacto">Contacto</a>
+      <a href="contacto.html">Contacto</a>
     </nav>
     <p class="footer__legal">© <span id="year">2026</span> JKN Aromas. Catálogo informativo; los precios pueden variar sin previo aviso.</p>
   </div>
@@ -331,8 +324,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/js/config.js"></script>
 <script src="assets/js/supabase-config.js"></script>
 <script src="assets/data/catalogo.js"></script>
+<script src="assets/data/marcas.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>
