@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://marlonrd.github.io/jkn-aromas/sitemap.xml
+Sitemap: https://jknaromas.pages.dev/sitemap.xml

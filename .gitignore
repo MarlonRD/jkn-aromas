@@ -1,8 +1,10 @@
 ﻿_test/
 _work/
+_deploy/
 node_modules/
 .pnpm-store/
 capturas/
+*.zip
 __pycache__/
 *.pyc
 .DS_Store

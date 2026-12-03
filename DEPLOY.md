@@ -10,6 +10,31 @@ persona puede abrir desde el teléfono.
 
 ---
 
+## ⭐ Cloudflare Pages · subida directa (sin GitHub, URL `jknaromas.pages.dev`)
+
+Ya está todo empaquetado en **`jkn-aromas-pages.zip`** (699 archivos, 3.5 MB).
+
+1. Crea una cuenta gratis en <https://dash.cloudflare.com/sign-up>.
+2. En el menú lateral: **Workers & Pages** → **Create** → pestaña **Pages** →
+   **Upload assets** → **Get started**.
+3. Nombre del proyecto: **`jknaromas`** — exactamente así, sin guiones
+   (de ese nombre sale la dirección).
+4. **Create project** y arrastra el archivo `jkn-aromas-pages.zip`
+   (o la carpeta descomprimida) a la zona de subida.
+5. **Deploy site**. En unos segundos queda en:
+
+   ### 👉 https://jknaromas.pages.dev
+
+Para actualizar el catálogo: vuelve a **Create new deployment** y sube un ZIP
+nuevo (o el mismo con los cambios).
+
+**Dominio propio (`jknaromas.store`):** en el proyecto → **Custom domains** →
+**Set up a custom domain** y escribe el dominio. Si lo compras en Cloudflare, los
+DNS se configuran solos; si es en otro registrador, te dará un registro `CNAME`
+para añadir. El certificado HTTPS es automático.
+
+---
+
 ## Vía rápida · `publicar.ps1` (GitHub Pages)
 
 El proyecto ya está listo como repositorio git con su primer commit.
